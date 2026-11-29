@@ -1,0 +1,35 @@
+{
+  "batch": "d0vwap_20261128",
+  "hypothesis": "d0gp 证明 GP 质量腿偏弱，但 vwap 日内反转构造是唯一在降 self 的同时把 S 拉回 1.96 的方向。本批只把它配回 ROE 腿，试 3 日/5 日与 decay 15/10 三个组合，目标 S>=2.0/F>=1.3 且 self<0.60，作为 2rGa8OVJ 的备选或替代。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP1000",
+    "delay": 0,
+    "neutralization": "SUBINDUSTRY",
+    "decay": 15,
+    "truncation": 0.02,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "D0_VWAP3_IV_ROE_d15",
+      "expression": "-rank(ts_mean(vwap / open - 1, 3)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "settings": {"decay": 15},
+      "priority": 0.96
+    },
+    {
+      "label": "D0_VWAP3_IV_ROE_d10",
+      "expression": "-rank(ts_mean(vwap / open - 1, 3)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "settings": {"decay": 10},
+      "priority": 0.94
+    },
+    {
+      "label": "D0_VWAP5_IV_ROE_d15",
+      "expression": "-rank(ts_mean(vwap / open - 1, 5)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "settings": {"decay": 15},
+      "priority": 0.93
+    }
+  ]
+}

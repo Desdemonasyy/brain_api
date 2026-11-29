@@ -1,0 +1,70 @@
+{
+  "batch": "gate2_20261129",
+  "hypothesis": "区间位置族在 delay1 TOP3000 已饱和（本批 11 条与 VkM26n7A 日相关 0.92~1.00），需要换驱动。volume-gated 反转线（trade_when(volume>adv20, -ts_rank(returns,N))）在存量储备里 S1.4~1.8 且与主池最大相关只有 0.30~0.61，是尚未挖过的第三类 PnL 驱动。本批把 5/10/20 日反转放在成交量放大日上交易，试 TOP1000/TOP3000、SUBINDUSTRY、加 IV / ROE 腿以及低量日、大波动日两种互补门控。目标 S>=1.5/F>=1.2 且与 VkM26n7A、88Gak3dX、REVCORE_NoEPS_Rev2 日相关都 <0.6。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP1000",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "decay": 5,
+    "truncation": 0.01,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "G2_H10_T1K",
+      "expression": "trade_when(volume > adv20, rank(-ts_rank(returns, 10)), volume < 0)",
+      "priority": 0.99
+    },
+    {
+      "label": "G2_H5_T1K",
+      "expression": "trade_when(volume > adv20, rank(-ts_rank(returns, 5)), volume < 0)",
+      "priority": 0.97
+    },
+    {
+      "label": "G2_H20_T1K",
+      "expression": "trade_when(volume > adv20, rank(-ts_rank(returns, 20)), volume < 0)",
+      "priority": 0.95
+    },
+    {
+      "label": "G2_H10_IV_T1K",
+      "expression": "trade_when(volume > adv20, rank(-ts_rank(returns, 10)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)), volume < 0)",
+      "priority": 0.93
+    },
+    {
+      "label": "G2_H10_IV_ROE_T1K",
+      "expression": "trade_when(volume > adv20, rank(-ts_rank(returns, 10)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 63)), volume < 0)",
+      "priority": 0.91
+    },
+    {
+      "label": "G2_H10_T3K",
+      "expression": "trade_when(volume > adv20, rank(-ts_rank(returns, 10)), volume < 0)",
+      "settings": {"universe": "TOP3000"},
+      "priority": 0.89
+    },
+    {
+      "label": "G2_H10_IV_T3K",
+      "expression": "trade_when(volume > adv20, rank(-ts_rank(returns, 10)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)), volume < 0)",
+      "settings": {"universe": "TOP3000"},
+      "priority": 0.87
+    },
+    {
+      "label": "G2_H10_SUBIND_T1K",
+      "expression": "trade_when(volume > adv20, rank(-ts_rank(returns, 10)), volume < 0)",
+      "settings": {"neutralization": "SUBINDUSTRY"},
+      "priority": 0.85
+    },
+    {
+      "label": "G2_H10_LOWVOL_T1K",
+      "expression": "trade_when(volume < adv20, rank(-ts_rank(returns, 10)), volume < 0)",
+      "priority": 0.83
+    },
+    {
+      "label": "G2_H10_BIGMOVE_T1K",
+      "expression": "trade_when(abs(returns) > 1.5 * ts_std_dev(returns, 20), rank(-ts_rank(returns, 10)), volume < 0)",
+      "priority": 0.81
+    }
+  ]
+}

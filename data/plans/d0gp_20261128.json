@@ -1,0 +1,53 @@
+{
+  "batch": "d0gp_20261128",
+  "hypothesis": "在 d0dec 的权衡关系上继续：GP 质量腿（operating_income/assets）能把 self 压到 0.599 但 S 只有 1.90，而日内反转权重与 S 正相关。本批只做两件事：(1) GP 腿配 1.2/1.4 倍日内反转权重，把 S 推回 2.0 以上同时保持 self~0.6；(2) 用 vwap/open 替代 close/open 构造日内反转，改变排序以进一步降与 A1xVw51E 的重叠。目标 S>=2.0/F>=1.3 且 self<0.58。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP1000",
+    "delay": 0,
+    "neutralization": "SUBINDUSTRY",
+    "decay": 15,
+    "truncation": 0.02,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "D0_ID3x12_IV_GP_d15",
+      "expression": "-1.2 * rank(ts_mean(close / open - 1, 3)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / assets, 126))",
+      "settings": {"decay": 15},
+      "priority": 0.96
+    },
+    {
+      "label": "D0_ID3x14_IV_GP_d15",
+      "expression": "-1.4 * rank(ts_mean(close / open - 1, 3)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / assets, 126))",
+      "settings": {"decay": 15},
+      "priority": 0.95
+    },
+    {
+      "label": "D0_ID3x12_IV_GP_d10",
+      "expression": "-1.2 * rank(ts_mean(close / open - 1, 3)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / assets, 126))",
+      "settings": {"decay": 10},
+      "priority": 0.93
+    },
+    {
+      "label": "D0_ID3_IV_GP_d10",
+      "expression": "-rank(ts_mean(close / open - 1, 3)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / assets, 126))",
+      "settings": {"decay": 10},
+      "priority": 0.92
+    },
+    {
+      "label": "D0_VWAP3_IV_GP_d15",
+      "expression": "-rank(ts_mean(vwap / open - 1, 3)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / assets, 126))",
+      "settings": {"decay": 15},
+      "priority": 0.91
+    },
+    {
+      "label": "D0_ID3x12_IV03_GP_d15",
+      "expression": "-1.2 * rank(ts_mean(close / open - 1, 3)) + 0.3 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / assets, 126))",
+      "settings": {"decay": 15},
+      "priority": 0.90
+    }
+  ]
+}

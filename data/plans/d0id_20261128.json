@@ -1,0 +1,59 @@
+{
+  "batch": "d0id_20261128",
+  "hypothesis": "D0_SUB_Rev1（78GEPQ82）已过 G2-G5（S2.02/F1.36/DD8.9%/5年全正），唯一风险是与 delay1 的 SUB_Rev2 逐日相关 0.877，prod 可能过不了 0.7。重叠来自反转腿都用 ts_rank(returns,5)。本批把反转腿换成纯日内部件 -rank(ts_mean(close/open-1,5))：delay1 上实测该腿与 SUB_Rev2 只有 0.038 相关，而 delay0 对日内反转的捕捉应更强。保留 IV/HV 与 ROE 两腿并测试权重、decay、universe、中性化。目标是 delay0 门槛 S>=2.0/F>=1.3，同时与 SUB_Rev2 日相关 <0.5。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP1000",
+    "delay": 0,
+    "neutralization": "SUBINDUSTRY",
+    "decay": 10,
+    "truncation": 0.02,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "D0_ID5_IV_ROE_t1000_sub_d10",
+      "expression": "-rank(ts_mean(close / open - 1, 5)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "settings": {"decay": 10},
+      "priority": 0.96
+    },
+    {
+      "label": "D0_ID5_IV_ROE_t1000_sub_d5",
+      "expression": "-rank(ts_mean(close / open - 1, 5)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "settings": {"decay": 5},
+      "priority": 0.94
+    },
+    {
+      "label": "D0_ID10_IV_ROE_t1000_sub_d10",
+      "expression": "-rank(ts_mean(close / open - 1, 10)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "settings": {"decay": 10},
+      "priority": 0.93
+    },
+    {
+      "label": "D0_ID5_IV_ROE_t1000_mkt_d10",
+      "expression": "-rank(ts_mean(close / open - 1, 5)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "settings": {"neutralization": "MARKET", "decay": 10},
+      "priority": 0.92
+    },
+    {
+      "label": "D0_ID5_IV_ROE_t500_sub_d10",
+      "expression": "-rank(ts_mean(close / open - 1, 5)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "settings": {"universe": "TOP500", "decay": 10},
+      "priority": 0.91
+    },
+    {
+      "label": "D0_ID5_IV_t1000_sub_d10",
+      "expression": "-rank(ts_mean(close / open - 1, 5)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20))",
+      "settings": {"decay": 10},
+      "priority": 0.90
+    },
+    {
+      "label": "D0_ID5_ROE_t1000_sub_d10",
+      "expression": "-rank(ts_mean(close / open - 1, 5)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "settings": {"decay": 10},
+      "priority": 0.89
+    }
+  ]
+}

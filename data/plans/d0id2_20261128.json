@@ -1,0 +1,53 @@
+{
+  "batch": "d0id2_20261128",
+  "hypothesis": "d0id 首批验证成功但差一口气：纯日内部件版 D0_ID5_IV_ROE 拿到 S1.74/F1.43/DD9.0%，与 SUB_Rev2 日相关从 0.877 降到 0.407，方向对了但没过 delay0 的 S>=2.0。本批只做加杠杆式微调来补这 0.26：(1) 提高日内反转腿权重到 1.5；(2) 缩短到 3 日日内反转；(3) 掺入少量 close-to-close 5 日反转（权重 0.15/0.2/0.3），用可控的相关换 Sharpe，目标 S>=2.0 且与 SUB_Rev2 日相关 <0.7。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP1000",
+    "delay": 0,
+    "neutralization": "SUBINDUSTRY",
+    "decay": 10,
+    "truncation": 0.02,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "D0_ID5x15_IV_ROE_d10",
+      "expression": "-1.5 * rank(ts_mean(close / open - 1, 5)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "settings": {"decay": 10},
+      "priority": 0.96
+    },
+    {
+      "label": "D0_ID3x10_IV_ROE_d10",
+      "expression": "-rank(ts_mean(close / open - 1, 3)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "settings": {"decay": 10},
+      "priority": 0.94
+    },
+    {
+      "label": "D0_ID5_CR15_IV_ROE_d10",
+      "expression": "-rank(ts_mean(close / open - 1, 5)) - 0.15 * rank(ts_rank(returns, 5)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "settings": {"decay": 10},
+      "priority": 0.93
+    },
+    {
+      "label": "D0_ID5_CR20_IV_ROE_d10",
+      "expression": "-rank(ts_mean(close / open - 1, 5)) - 0.2 * rank(ts_rank(returns, 5)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "settings": {"decay": 10},
+      "priority": 0.92
+    },
+    {
+      "label": "D0_ID5_CR30_IV_ROE_d10",
+      "expression": "-rank(ts_mean(close / open - 1, 5)) - 0.3 * rank(ts_rank(returns, 5)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "settings": {"decay": 10},
+      "priority": 0.91
+    },
+    {
+      "label": "D0_ID5x15_IV_ROE_d5",
+      "expression": "-1.5 * rank(ts_mean(close / open - 1, 5)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "settings": {"decay": 5},
+      "priority": 0.90
+    }
+  ]
+}

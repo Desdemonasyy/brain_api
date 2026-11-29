@@ -1,0 +1,71 @@
+{
+  "batch": "anlrev2_20261128",
+  "hypothesis": "上一批 analystrev_20261126 用修正强度（ts_delta(anl4_afv4_eps_mean)）全灭，最好 S=-0.08。本批换同域但不同的信息：修正广度与分歧度，而不是均值变化幅度。广度用 anl4_ady_pu（上修家数）与 anl4_ady_down（下修家数）的差/占比，衡量同时有多少分析师在往同方向改，均值变化可能被个别大行主导而广度为 0；分歧度用 anl4_afv4_eps_high - low 的区间宽度，收窄代表预期收敛。另外用 anl4_dez1basicafv4_est 与 preest 的向量差得到逐分析师修正净额（coverage 1.0）。全部为分析师行为域，与已提交的反转+IV/ROE 骨架正交。目标 S>=1.25/F>=1.0，与 legJOM22 本地相关 <0.5。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP1000",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "decay": 10,
+    "truncation": 0.01,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "REVBR_updown_t1000_d10",
+      "expression": "rank(ts_backfill(vec_avg(anl4_ady_pu) - vec_avg(anl4_ady_down), 60))",
+      "settings": {"universe": "TOP1000", "decay": 10},
+      "priority": 0.96
+    },
+    {
+      "label": "REVBR_ratio_t1000_d10",
+      "expression": "rank(ts_backfill((vec_avg(anl4_ady_pu) - vec_avg(anl4_ady_down)) / (vec_avg(anl4_ady_pu) + vec_avg(anl4_ady_down) + 0.01), 60))",
+      "settings": {"universe": "TOP1000", "decay": 10},
+      "priority": 0.95
+    },
+    {
+      "label": "REVBR_covgate_t1000_d10",
+      "expression": "rank(ts_backfill(if_else(anl4_afv4_eps_number > 5, vec_avg(anl4_ady_pu) - vec_avg(anl4_ady_down), 0), 60))",
+      "settings": {"universe": "TOP1000", "decay": 10},
+      "priority": 0.93
+    },
+    {
+      "label": "DISP_low_t1000_d10",
+      "expression": "-rank((anl4_afv4_eps_high - anl4_afv4_eps_low) / close)",
+      "settings": {"universe": "TOP1000", "decay": 10},
+      "priority": 0.92
+    },
+    {
+      "label": "DISP_narrow_t1000_d10",
+      "expression": "-rank(ts_delta((anl4_afv4_eps_high - anl4_afv4_eps_low) / close, 63))",
+      "settings": {"universe": "TOP1000", "decay": 10},
+      "priority": 0.91
+    },
+    {
+      "label": "REVBT_estpre_t1000_d10",
+      "expression": "rank(ts_backfill(vec_avg(anl4_dez1basicafv4_est - anl4_dez1basicafv4_preest) / close, 60))",
+      "settings": {"universe": "TOP1000", "decay": 10},
+      "priority": 0.94
+    },
+    {
+      "label": "BR_DISP_t1000_d10",
+      "expression": "rank(ts_backfill(vec_avg(anl4_ady_pu) - vec_avg(anl4_ady_down), 60)) - 0.5 * rank((anl4_afv4_eps_high - anl4_afv4_eps_low) / close)",
+      "settings": {"universe": "TOP1000", "decay": 10},
+      "priority": 0.90
+    },
+    {
+      "label": "BR_REV_t1000_d10",
+      "expression": "rank(ts_backfill(vec_avg(anl4_ady_pu) - vec_avg(anl4_ady_down), 60)) + 0.5 * rank(ts_backfill(vec_avg(anl4_dez1basicafv4_est - anl4_dez1basicafv4_preest) / close, 60))",
+      "settings": {"universe": "TOP1000", "decay": 10},
+      "priority": 0.89
+    },
+    {
+      "label": "REVBR_updown_t500_d5",
+      "expression": "rank(ts_backfill(vec_avg(anl4_ady_pu) - vec_avg(anl4_ady_down), 60))",
+      "settings": {"universe": "TOP500", "decay": 5},
+      "priority": 0.88
+    }
+  ]
+}

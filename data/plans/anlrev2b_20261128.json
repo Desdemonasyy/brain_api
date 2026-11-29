@@ -1,0 +1,35 @@
+{
+  "batch": "anlrev2b_20261128",
+  "hypothesis": "anlrev2 主批结论：修正广度（up-down 家数）只有 S 0.23-0.31，离散度方向全负，都不够。剩两条报错的是把事件型向量字段 est 与 preest 直接相减，改成先 vec_avg 再相减即可修好；这两条测的是逐分析师修正净额，是分析师域里唯一还没被证伪的干净口径（上一批 ts_delta(mean) 是均值口径）。只跑三条，若仍 S<1 就整块放弃分析师骨架。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP1000",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "decay": 10,
+    "truncation": 0.01,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "REVBT_estpre2_t1000_d10",
+      "expression": "rank((ts_backfill(vec_avg(anl4_dez1basicafv4_est), 60) - ts_backfill(vec_avg(anl4_dez1basicafv4_preest), 60)) / close)",
+      "settings": {"universe": "TOP1000", "decay": 10},
+      "priority": 0.95
+    },
+    {
+      "label": "REVBT_estpre2_t500_d5",
+      "expression": "rank((ts_backfill(vec_avg(anl4_dez1basicafv4_est), 60) - ts_backfill(vec_avg(anl4_dez1basicafv4_preest), 60)) / close)",
+      "settings": {"universe": "TOP500", "decay": 5},
+      "priority": 0.93
+    },
+    {
+      "label": "BR_REV2_t1000_d10",
+      "expression": "rank(ts_backfill(vec_avg(anl4_ady_pu) - vec_avg(anl4_ady_down), 60)) + 0.5 * rank((ts_backfill(vec_avg(anl4_dez1basicafv4_est), 60) - ts_backfill(vec_avg(anl4_dez1basicafv4_preest), 60)) / close)",
+      "settings": {"universe": "TOP1000", "decay": 10},
+      "priority": 0.90
+    }
+  ]
+}

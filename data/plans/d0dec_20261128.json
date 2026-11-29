@@ -1,0 +1,53 @@
+{
+  "batch": "d0dec_20261128",
+  "hypothesis": "2rGa8OVJ 的 self 0.608 主要来自 A1xVw51E（同样用 (close-open)/open + 盈利能力，且 group_neutralize subindustry）。本批在不改 delay0 门槛的前提下，用五种方式削共同成分：(1) 日内部件先做 subindustry 中性化；(2) 用 ts_std_dev(returns,20) 标准化日内冲击；(3) 改 ts_rank 口径；(4) 质量腿换 gross profitability (operating_income/assets)；(5) 降 IV 权重。目标 self<0.5 且 S>=2.0/F>=1.3。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP1000",
+    "delay": 0,
+    "neutralization": "SUBINDUSTRY",
+    "decay": 15,
+    "truncation": 0.02,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "D0_ID3_IND_IV_ROE_d15",
+      "expression": "-rank(group_neutralize(ts_mean(close / open - 1, 3), subindustry)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "settings": {"decay": 15},
+      "priority": 0.96
+    },
+    {
+      "label": "D0_ID3_VOL_IV_ROE_d15",
+      "expression": "-rank(ts_mean((close / open - 1) / ts_std_dev(returns, 20), 3)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "settings": {"decay": 15},
+      "priority": 0.95
+    },
+    {
+      "label": "D0_ID3_TSR_IV_ROE_d15",
+      "expression": "-rank(ts_rank(close / open - 1, 60)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "settings": {"decay": 15},
+      "priority": 0.93
+    },
+    {
+      "label": "D0_ID3_IV_GP_d15",
+      "expression": "-rank(ts_mean(close / open - 1, 3)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / assets, 126))",
+      "settings": {"decay": 15},
+      "priority": 0.92
+    },
+    {
+      "label": "D0_ID1_IV_ROE_d15",
+      "expression": "-rank(ts_mean(close / open - 1, 1)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "settings": {"decay": 15},
+      "priority": 0.91
+    },
+    {
+      "label": "D0_ID3_IND_GP_IV03_d15",
+      "expression": "-rank(group_neutralize(ts_mean(close / open - 1, 3), subindustry)) + 0.3 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / assets, 126))",
+      "settings": {"decay": 15},
+      "priority": 0.90
+    }
+  ]
+}

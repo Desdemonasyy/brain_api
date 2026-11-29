@@ -1,0 +1,65 @@
+{
+  "batch": "d0s_20261128",
+  "hypothesis": "legQJJ5n 的 S2.09 只是刚过 delay0 门槛，需要更高缓冲。close/open 1 日版曾到 S2.31，说明短窗口日内反转更强；vwap 口径在 3 日上已经 S2.09 且 self 只有 0.606，本批扫 vwap 1/2/4 日、多窗口叠加、decay 20/25、权重 1.2，目标 S>=2.3 且 self 仍 <0.7。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP1000",
+    "delay": 0,
+    "neutralization": "SUBINDUSTRY",
+    "decay": 15,
+    "truncation": 0.02,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "D0_VWAP1_IV_ROE_d15",
+      "expression": "-rank(ts_mean(vwap / open - 1, 1)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "settings": {"decay": 15},
+      "priority": 0.96
+    },
+    {
+      "label": "D0_VWAP2_IV_ROE_d15",
+      "expression": "-rank(ts_mean(vwap / open - 1, 2)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "settings": {"decay": 15},
+      "priority": 0.95
+    },
+    {
+      "label": "D0_VWAP4_IV_ROE_d15",
+      "expression": "-rank(ts_mean(vwap / open - 1, 4)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "settings": {"decay": 15},
+      "priority": 0.93
+    },
+    {
+      "label": "D0_VWAP3_IV_ROE_d20",
+      "expression": "-rank(ts_mean(vwap / open - 1, 3)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "settings": {"decay": 20},
+      "priority": 0.92
+    },
+    {
+      "label": "D0_VWAP3_IV_ROE_d25",
+      "expression": "-rank(ts_mean(vwap / open - 1, 3)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "settings": {"decay": 25},
+      "priority": 0.91
+    },
+    {
+      "label": "D0_VWAP3x12_IV_ROE_d15",
+      "expression": "-1.2 * rank(ts_mean(vwap / open - 1, 3)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "settings": {"decay": 15},
+      "priority": 0.90
+    },
+    {
+      "label": "D0_VWAP13_MIX_IV_ROE_d15",
+      "expression": "-0.6 * rank(ts_mean(vwap / open - 1, 1)) - 0.6 * rank(ts_mean(vwap / open - 1, 5)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "settings": {"decay": 15},
+      "priority": 0.89
+    },
+    {
+      "label": "D0_VWAP3_VOL_IV_ROE_d15",
+      "expression": "-rank(ts_mean((vwap / open - 1) / ts_std_dev(returns, 20), 3)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "settings": {"decay": 15},
+      "priority": 0.88
+    }
+  ]
+}

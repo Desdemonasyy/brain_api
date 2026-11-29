@@ -1,0 +1,41 @@
+{
+  "batch": "d0s2_20261128",
+  "hypothesis": "VWAP1 版 S2.33 分年最均匀（1.66/2.68/2.37/2.66/2.66），但 self 0.707 差 0.007 被拒。本批只针对 1 日版降相关：(1) decay 20/25 平滑换手；(2) IV 权重 0.5→0.3 降低与 IVHV 的 0.33 暴露；(3) 与 3 日版混合稀释单一窗口的截面重合。目标 S>=2.3 且 self<0.70。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP1000",
+    "delay": 0,
+    "neutralization": "SUBINDUSTRY",
+    "decay": 15,
+    "truncation": 0.02,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "D0_VWAP1_IV_ROE_d20",
+      "expression": "-rank(ts_mean(vwap / open - 1, 1)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "settings": {"decay": 20},
+      "priority": 0.96
+    },
+    {
+      "label": "D0_VWAP1_IV_ROE_d25",
+      "expression": "-rank(ts_mean(vwap / open - 1, 1)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "settings": {"decay": 25},
+      "priority": 0.95
+    },
+    {
+      "label": "D0_VWAP1_IV03_ROE_d15",
+      "expression": "-rank(ts_mean(vwap / open - 1, 1)) + 0.3 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "settings": {"decay": 15},
+      "priority": 0.94
+    },
+    {
+      "label": "D0_VWAP13_MIX2_IV_ROE_d15",
+      "expression": "-0.6 * rank(ts_mean(vwap / open - 1, 1)) - 0.6 * rank(ts_mean(vwap / open - 1, 3)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "settings": {"decay": 15},
+      "priority": 0.93
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "batch": "d0ev_20261128",
+  "hypothesis": "动量与锚定在 delay0 USA 完全无效（HI52 S-0.20、MOM12_1 S-0.04），说明慢价格信号不行。改试两个事件类新机制：(1) option8 的 implied_volatility_mean_skew_*，是同一期限微笑的陡峭度（三阶矩），与我试过的 put-call 差和 IV/HV 水平比都不同；(2) news12 的 news_eps_actual 做盈利惊喜与同比变化，捕捉 PEAD。目标：单腿 S>=1.0 且与 88Gak3dX 日相关 <0.4；加腿版 S>=2.0 且 self<0.65。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP1000",
+    "delay": 0,
+    "neutralization": "SUBINDUSTRY",
+    "decay": 15,
+    "truncation": 0.02,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "D0_SKW30_only",
+      "expression": "-rank(ts_backfill(implied_volatility_mean_skew_30, 20))",
+      "settings": {"decay": 15},
+      "priority": 0.96
+    },
+    {
+      "label": "D0_SKW120_only",
+      "expression": "-rank(ts_backfill(implied_volatility_mean_skew_120, 20))",
+      "settings": {"decay": 15},
+      "priority": 0.95
+    },
+    {
+      "label": "D0_SKWSLOPE_only",
+      "expression": "-rank(ts_backfill(implied_volatility_mean_skew_30 - implied_volatility_mean_skew_120, 20))",
+      "settings": {"decay": 15},
+      "priority": 0.94
+    },
+    {
+      "label": "D0_SKW30_IV_ROE",
+      "expression": "-rank(ts_backfill(implied_volatility_mean_skew_30, 20)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "settings": {"decay": 15},
+      "priority": 0.93
+    },
+    {
+      "label": "D0_SUE_YOY_only",
+      "expression": "rank(ts_backfill(news_eps_actual, 126) - ts_delay(ts_backfill(news_eps_actual, 126), 252))",
+      "settings": {"decay": 15},
+      "priority": 0.92
+    },
+    {
+      "label": "D0_SUE_QOQ_only",
+      "expression": "rank(ts_backfill(news_eps_actual, 126) - ts_delay(ts_backfill(news_eps_actual, 126), 126))",
+      "settings": {"decay": 15},
+      "priority": 0.91
+    },
+    {
+      "label": "D0_SUE_YOY_ROE",
+      "expression": "rank(ts_backfill(news_eps_actual, 126) - ts_delay(ts_backfill(news_eps_actual, 126), 252)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "settings": {"decay": 15},
+      "priority": 0.90
+    },
+    {
+      "label": "D0_SUE_YOY_IV_ROE",
+      "expression": "rank(ts_backfill(news_eps_actual, 126) - ts_delay(ts_backfill(news_eps_actual, 126), 252)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "settings": {"decay": 15},
+      "priority": 0.89
+    }
+  ]
+}

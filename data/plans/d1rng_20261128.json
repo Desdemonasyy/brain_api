@@ -1,0 +1,65 @@
+{
+  "batch": "d1rng_20261128",
+  "hypothesis": "delay1 门槛只有 S>=1.25/F>=1.0，而区间位置反转在 delay0 是 S2.30/F1.95 的最强新构造，且与已提交池的 close-to-close 反转口径不同。本批把区间位置搬到 delay1，试 3/5 日、MARKET 与 SUBINDUSTRY、TOP1000 与 TOP3000，并补新闻首分钟版把 F 拉过 1.0。目标 S>=1.5/F>=1.2 且 self<0.65。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP1000",
+    "delay": 1,
+    "neutralization": "SUBINDUSTRY",
+    "decay": 15,
+    "truncation": 0.02,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "D1_RNG3_IV_ROE",
+      "expression": "-rank(ts_mean((close - low) / (high - low), 3)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "settings": {"decay": 15},
+      "priority": 0.96
+    },
+    {
+      "label": "D1_RNG5_IV_ROE",
+      "expression": "-rank(ts_mean((close - low) / (high - low), 5)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "settings": {"decay": 15},
+      "priority": 0.95
+    },
+    {
+      "label": "D1_RNG3_only",
+      "expression": "-rank(ts_mean((close - low) / (high - low), 3))",
+      "settings": {"decay": 15},
+      "priority": 0.94
+    },
+    {
+      "label": "D1_RNG3_IV_ROE_MKT",
+      "expression": "-rank(ts_mean((close - low) / (high - low), 3)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "settings": {"neutralization": "MARKET", "decay": 15},
+      "priority": 0.93
+    },
+    {
+      "label": "D1_RNG3_IV_ROE_T3000",
+      "expression": "-rank(ts_mean((close - low) / (high - low), 3)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "settings": {"universe": "TOP3000", "decay": 15},
+      "priority": 0.92
+    },
+    {
+      "label": "D1_RNG3_IV_ROE_d5",
+      "expression": "-rank(ts_mean((close - low) / (high - low), 3)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "settings": {"decay": 5},
+      "priority": 0.91
+    },
+    {
+      "label": "D1_EW1M_IV_ROE",
+      "expression": "rank(ts_backfill(news_pct_1min, 21)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "settings": {"decay": 15},
+      "priority": 0.90
+    },
+    {
+      "label": "D1_RNG3_ROE",
+      "expression": "-rank(ts_mean((close - low) / (high - low), 3)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "settings": {"decay": 15},
+      "priority": 0.89
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "batch": "gate4_20261129",
+  "hypothesis": "gate3 表明 1.5*adv20 门控能把 self 从 0.64 压到 0.46，但代价是 S 从 2.07 掉到 1.65~1.81。S>=2.1 的格子（T1K 加 IV、H5）都因 self 0.68 被绑在 REVCORE 上。本批在保持 1.5*adv20 门控的前提下专门找 Sharpe：(1) 补 TOP1000×1.5*adv20 这个未测格子（T1K 历来 S 最高，紧门控或可同时压相关）；(2) 短窗口 3/5 日反转通常 Sharpe 更高；(3) 画阈值曲线 1.2/1.5/2.0 看虚警率与 S 的权衡；(4) IV 权重 0/0.3/0.7 判断 quality 腿是在加 Sharpe 还是只加相关；(5) 一条用 ts_std_dev 归一的反转信号，看风险调整后能否提高 Sharpe。目标 S>=2.0、F>=1.2、self<0.65，且与 REVCORE 日相关<0.6。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP1000",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "decay": 5,
+    "truncation": 0.01,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "G4_T1K_H10_IV15",
+      "expression": "trade_when(volume > 1.5 * adv20, rank(-ts_rank(returns, 10)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)), volume < 0)",
+      "priority": 0.99
+    },
+    {
+      "label": "G4_T1K_H5_IV15",
+      "expression": "trade_when(volume > 1.5 * adv20, rank(-ts_rank(returns, 5)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)), volume < 0)",
+      "priority": 0.97
+    },
+    {
+      "label": "G4_T3K_H5_IV15",
+      "expression": "trade_when(volume > 1.5 * adv20, rank(-ts_rank(returns, 5)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)), volume < 0)",
+      "settings": {"universe": "TOP3000"},
+      "priority": 0.95
+    },
+    {
+      "label": "G4_T3K_H3_IV15",
+      "expression": "trade_when(volume > 1.5 * adv20, rank(-ts_rank(returns, 3)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)), volume < 0)",
+      "settings": {"universe": "TOP3000"},
+      "priority": 0.93
+    },
+    {
+      "label": "G4_T3K_H10_IV12",
+      "expression": "trade_when(volume > 1.2 * adv20, rank(-ts_rank(returns, 10)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)), volume < 0)",
+      "settings": {"universe": "TOP3000"},
+      "priority": 0.91
+    },
+    {
+      "label": "G4_T3K_H10_IV20",
+      "expression": "trade_when(volume > 2.0 * adv20, rank(-ts_rank(returns, 10)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)), volume < 0)",
+      "settings": {"universe": "TOP3000"},
+      "priority": 0.89
+    },
+    {
+      "label": "G4_T3K_H10_IV15_w07",
+      "expression": "trade_when(volume > 1.5 * adv20, rank(-ts_rank(returns, 10)) + 0.7 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)), volume < 0)",
+      "settings": {"universe": "TOP3000"},
+      "priority": 0.87
+    },
+    {
+      "label": "G4_T3K_H10_PURE15",
+      "expression": "trade_when(volume > 1.5 * adv20, rank(-ts_rank(returns, 10)), volume < 0)",
+      "settings": {"universe": "TOP3000"},
+      "priority": 0.85
+    },
+    {
+      "label": "G4_T3K_H10_IV15_ROE",
+      "expression": "trade_when(volume > 1.5 * adv20, rank(-ts_rank(returns, 10)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.3 * rank(ts_rank(operating_income / equity, 126)), volume < 0)",
+      "settings": {"universe": "TOP3000"},
+      "priority": 0.83
+    },
+    {
+      "label": "G4_T3K_H10_RISKADJ15",
+      "expression": "trade_when(volume > 1.5 * adv20, rank(-ts_rank(returns, 10) / ts_std_dev(returns, 20)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)), volume < 0)",
+      "settings": {"universe": "TOP3000"},
+      "priority": 0.81
+    }
+  ]
+}

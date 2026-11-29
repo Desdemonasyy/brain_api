@@ -1,0 +1,35 @@
+{
+  "batch": "onid2_20261128",
+  "hypothesis": "onid 首批在 TOP1000 上隔夜动量归零（S -0.05/-0.21），ON-ID 与日内反转虽正收益但本地相关 0.92-0.96，完全落在 legJOM22 反转腿上。文献里隔夜效应主要来自中小盘的散户/盘后情绪，TOP1000 太宽流动性把效应洗掉了，因此本批只把同一结构搬到 TOP3000（含中小盘），验证是否随市值下沉而恢复。三条：ON 20d、ON 60d、ON-ID 20d。若 TOP3000 仍无 S>1.25，则判定该骨架在延迟 1 下无效，不再投入。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP3000",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "decay": 10,
+    "truncation": 0.01,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "ON_mom_20_t3000_d10",
+      "expression": "rank(ts_mean(open / ts_delay(close, 1) - 1, 20))",
+      "settings": {"universe": "TOP3000", "decay": 10},
+      "priority": 0.96
+    },
+    {
+      "label": "ON_mom_60_t3000_d18",
+      "expression": "rank(ts_mean(open / ts_delay(close, 1) - 1, 60))",
+      "settings": {"universe": "TOP3000", "decay": 18},
+      "priority": 0.95
+    },
+    {
+      "label": "ONmID_20_t3000_d10",
+      "expression": "rank(ts_mean(open / ts_delay(close, 1) - 1, 20) - ts_mean(close / open - 1, 20))",
+      "settings": {"universe": "TOP3000", "decay": 10},
+      "priority": 0.94
+    }
+  ]
+}

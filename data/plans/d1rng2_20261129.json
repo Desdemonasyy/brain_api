@@ -1,0 +1,77 @@
+{
+  "batch": "d1rng2_20261129",
+  "hypothesis": "区间位置反转在 delay1 TOP3000 上已验证（VkM26n7A S2.54/F2.08/self0.585）。本批在同一族里做参数与质量腿扩展：窗口 2/4/5、decay 10/20、质量腿换 (sales-cogs)/assets、IV 权重 0.3/0.7、MARKET/INDUSTRY 中性化、trunc 0.01。目标不是刷 S，而是找与 VkM26n7A 日相关 <0.6 且 S>=1.5/F>=1.2 的储备；若全部与 VkM26n7A 高相关即视为该族饱和。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP3000",
+    "delay": 1,
+    "neutralization": "SUBINDUSTRY",
+    "decay": 15,
+    "truncation": 0.02,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "D1R2_RNG2_IV_ROE",
+      "expression": "-rank(ts_mean((close - low) / (high - low), 2)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "priority": 0.99
+    },
+    {
+      "label": "D1R2_RNG4_IV_ROE",
+      "expression": "-rank(ts_mean((close - low) / (high - low), 4)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "priority": 0.98
+    },
+    {
+      "label": "D1R2_RNG5_IV_ROE",
+      "expression": "-rank(ts_mean((close - low) / (high - low), 5)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "priority": 0.97
+    },
+    {
+      "label": "D1R2_RNG3_IV_GPA",
+      "expression": "-rank(ts_mean((close - low) / (high - low), 3)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank((sales - cogs) / assets, 126))",
+      "priority": 0.96
+    },
+    {
+      "label": "D1R2_RNG3_IV03_ROE07",
+      "expression": "-rank(ts_mean((close - low) / (high - low), 3)) + 0.3 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.7 * rank(ts_rank(operating_income / equity, 126))",
+      "priority": 0.95
+    },
+    {
+      "label": "D1R2_RNG3_IV07_ROE03",
+      "expression": "-rank(ts_mean((close - low) / (high - low), 3)) + 0.7 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.3 * rank(ts_rank(operating_income / equity, 126))",
+      "priority": 0.94
+    },
+    {
+      "label": "D1R2_RNG3_d10",
+      "expression": "-rank(ts_mean((close - low) / (high - low), 3)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "settings": {"decay": 10},
+      "priority": 0.93
+    },
+    {
+      "label": "D1R2_RNG3_d20",
+      "expression": "-rank(ts_mean((close - low) / (high - low), 3)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "settings": {"decay": 20},
+      "priority": 0.92
+    },
+    {
+      "label": "D1R2_RNG3_MKT",
+      "expression": "-rank(ts_mean((close - low) / (high - low), 3)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "settings": {"neutralization": "MARKET"},
+      "priority": 0.91
+    },
+    {
+      "label": "D1R2_RNG3_IND",
+      "expression": "-rank(ts_mean((close - low) / (high - low), 3)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "settings": {"neutralization": "INDUSTRY"},
+      "priority": 0.90
+    },
+    {
+      "label": "D1R2_RNG3_tr01",
+      "expression": "-rank(ts_mean((close - low) / (high - low), 3)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "settings": {"truncation": 0.01},
+      "priority": 0.89
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "batch": "logic2b_20261128",
+  "hypothesis": "logic2 批次证明降换手无效：h10 门控 TOP1000 在 decay 20/25/30 下 S 1.27-1.37、F 0.90-0.95，收益只有 8%，比 decay5 的 F1.13 更差。同时确认质量腿里只有 ROE 有效：opm 腿 F1.04、现金流/资产 F0.50，都远低于 ROE 版 H10_roe_t1000_d18(e718rAkp) 的 F1.36。本批不再试新腿，只围绕 h10+ROE 收口：(1) TOP500 是没试过的中间宽度，比 TOP200 宽、比 TOP1000 收益高；(2) decay 12/15 找换手与收益的平衡点；(3) 加第三腿，分别用低波、EBIT/capex、营业利润率试能否再抬 S/R。目标 F>=1.5、T<=20%、与 legJOM22 本地相关 <0.5。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP200",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "decay": 5,
+    "truncation": 0.01,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "H10_roe_t500_d15",
+      "expression": "if_else(volume > adv20, rank(-ts_rank(returns, 10)), 0) + 0.8 * rank(ts_rank(operating_income / equity, 63))",
+      "settings": {"universe": "TOP500", "decay": 15},
+      "priority": 0.95
+    },
+    {
+      "label": "H10_roe_t500_d18",
+      "expression": "if_else(volume > adv20, rank(-ts_rank(returns, 10)), 0) + 0.8 * rank(ts_rank(operating_income / equity, 63))",
+      "settings": {"universe": "TOP500", "decay": 18},
+      "priority": 0.94
+    },
+    {
+      "label": "H10_roe_t200_d15",
+      "expression": "if_else(volume > adv20, rank(-ts_rank(returns, 10)), 0) + 0.8 * rank(ts_rank(operating_income / equity, 63))",
+      "settings": {"universe": "TOP200", "decay": 15},
+      "priority": 0.93
+    },
+    {
+      "label": "H10_roe_t200_d12",
+      "expression": "if_else(volume > adv20, rank(-ts_rank(returns, 10)), 0) + 0.8 * rank(ts_rank(operating_income / equity, 63))",
+      "settings": {"universe": "TOP200", "decay": 12},
+      "priority": 0.92
+    },
+    {
+      "label": "H10_roe_t1000_d12",
+      "expression": "if_else(volume > adv20, rank(-ts_rank(returns, 10)), 0) + 0.8 * rank(ts_rank(operating_income / equity, 63))",
+      "settings": {"universe": "TOP1000", "decay": 12},
+      "priority": 0.91
+    },
+    {
+      "label": "H10_roe_lowvol_t1000_d15",
+      "expression": "if_else(volume > adv20, rank(-ts_rank(returns, 10)), 0) + 0.8 * rank(ts_rank(operating_income / equity, 63)) - 0.5 * rank(ts_std_dev(returns, 20))",
+      "settings": {"universe": "TOP1000", "decay": 15},
+      "priority": 0.90
+    },
+    {
+      "label": "H10_roe_ebit_t1000_d15",
+      "expression": "if_else(volume > adv20, rank(-ts_rank(returns, 10)), 0) + 0.8 * rank(ts_rank(operating_income / equity, 63)) + 0.5 * rank(ts_rank(ts_backfill(anl4_ebit_value, 20) / ts_backfill(anl4_capex_mean, 20), 126))",
+      "settings": {"universe": "TOP1000", "decay": 15},
+      "priority": 0.89
+    },
+    {
+      "label": "H10_roe_opm_t200_d15",
+      "expression": "if_else(volume > adv20, rank(-ts_rank(returns, 10)), 0) + 0.8 * rank(ts_rank(operating_income / equity, 63)) + 0.5 * rank(ts_rank(operating_income / sales, 63))",
+      "settings": {"universe": "TOP200", "decay": 15},
+      "priority": 0.88
+    }
+  ]
+}

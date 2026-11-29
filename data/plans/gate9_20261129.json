@@ -1,0 +1,67 @@
+{
+  "batch": "gate9_20261129",
+  "hypothesis": "model16 评分变化率路线失败后，转向 pv13 关系数据。pv13 提供供应商-客户-竞争者网络的日收益：rel_ret_cust（客户平均日收益，cov0.49）、rel_ret_comp（竞争者，cov0.82）、rel_ret_part（伙伴，cov0.71）、rel_ret_all（产品重叠公司，cov0.96）。这是 Cohen-Frazzini 型 lead-lag 驱动，与反转/EP/质量/新闻都不同源，此前从未使用。本批为探针：测客户动量（正向）、竞争者动量（正向与反向）、伙伴与重叠公司动量在 delay1 TOP3000 上的独立 Sharpe。如果任一条 S>=0.9 且与现有池相关<0.4，它就是可用的第五类驱动，下一批再做到 S>=2.0 的复合。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP3000",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "decay": 5,
+    "truncation": 0.01,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "P_PV_CUST_5",
+      "expression": "rank(ts_mean(ts_backfill(rel_ret_cust, 5), 5))",
+      "priority": 0.99
+    },
+    {
+      "label": "P_PV_CUST_20",
+      "expression": "rank(ts_mean(ts_backfill(rel_ret_cust, 5), 20))",
+      "priority": 0.97
+    },
+    {
+      "label": "P_PV_CUST_60",
+      "expression": "rank(ts_mean(ts_backfill(rel_ret_cust, 5), 60))",
+      "priority": 0.95
+    },
+    {
+      "label": "P_PV_CUSTSIG_20",
+      "expression": "rank(ts_mean(ts_backfill(pv13_custretsig_retsig, 5), 20))",
+      "priority": 0.93
+    },
+    {
+      "label": "P_PV_COMP_5_POS",
+      "expression": "rank(ts_mean(ts_backfill(rel_ret_comp, 5), 5))",
+      "priority": 0.91
+    },
+    {
+      "label": "P_PV_COMP_20_NEG",
+      "expression": "-rank(ts_mean(ts_backfill(rel_ret_comp, 5), 20))",
+      "priority": 0.89
+    },
+    {
+      "label": "P_PV_PART_20",
+      "expression": "rank(ts_mean(ts_backfill(rel_ret_part, 5), 20))",
+      "priority": 0.87
+    },
+    {
+      "label": "P_PV_ALL_5",
+      "expression": "rank(ts_mean(ts_backfill(rel_ret_all, 5), 5))",
+      "priority": 0.85
+    },
+    {
+      "label": "P_PV_ALL_20",
+      "expression": "rank(ts_mean(ts_backfill(rel_ret_all, 5), 20))",
+      "priority": 0.83
+    },
+    {
+      "label": "P_PV_MIX20",
+      "expression": "rank(ts_mean(ts_backfill(rel_ret_cust, 5), 20)) + rank(ts_mean(ts_backfill(rel_ret_part, 5), 20)) + rank(ts_mean(ts_backfill(rel_ret_all, 5), 20))",
+      "priority": 0.81
+    }
+  ]
+}

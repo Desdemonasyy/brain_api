@@ -1,0 +1,65 @@
+{
+  "batch": "d0news_20261128",
+  "hypothesis": "news12 的新闻反应字段（首分钟涨跌幅、新闻后最大上行/下行、ATR 比）与 EPS 水平不同，衡量的是公告当时的冲击强度。经典 PEAD 逻辑：公告后初始反应方向与幅度会在随后数周继续漂移，因此用 ts_backfill 把最近一次新闻反应带成持续打分。先测纯信号（目标 S>=1.0 且与 88Gak3dX 相关 <0.4），再看加 IV+ROE 能否到 S>=2.0/self<0.65。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP1000",
+    "delay": 0,
+    "neutralization": "SUBINDUSTRY",
+    "decay": 15,
+    "truncation": 0.02,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "D0_EW1M_only",
+      "expression": "rank(ts_backfill(news_pct_1min, 21))",
+      "settings": {"decay": 15},
+      "priority": 0.96
+    },
+    {
+      "label": "D0_EWUP_only",
+      "expression": "rank(ts_backfill(news_max_up_ret, 21))",
+      "settings": {"decay": 15},
+      "priority": 0.95
+    },
+    {
+      "label": "D0_EWASYM_only",
+      "expression": "rank(ts_backfill(news_max_up_ret - news_max_dn_ret, 21))",
+      "settings": {"decay": 15},
+      "priority": 0.94
+    },
+    {
+      "label": "D0_EWDN_only",
+      "expression": "-rank(ts_backfill(news_max_dn_ret, 21))",
+      "settings": {"decay": 15},
+      "priority": 0.93
+    },
+    {
+      "label": "D0_EWATR_only",
+      "expression": "-rank(ts_backfill(news_atr_ratio, 21))",
+      "settings": {"decay": 15},
+      "priority": 0.92
+    },
+    {
+      "label": "D0_EWASYM_IV_ROE",
+      "expression": "rank(ts_backfill(news_max_up_ret - news_max_dn_ret, 21)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "settings": {"decay": 15},
+      "priority": 0.91
+    },
+    {
+      "label": "D0_EW1M_IV_ROE",
+      "expression": "rank(ts_backfill(news_pct_1min, 21)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "settings": {"decay": 15},
+      "priority": 0.90
+    },
+    {
+      "label": "D0_EWASYM_d5",
+      "expression": "rank(ts_backfill(news_max_up_ret - news_max_dn_ret, 21))",
+      "settings": {"decay": 5},
+      "priority": 0.89
+    }
+  ]
+}

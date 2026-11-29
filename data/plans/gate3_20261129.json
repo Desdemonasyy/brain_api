@@ -1,0 +1,74 @@
+{
+  "batch": "gate3_20261129",
+  "hypothesis": "volume-gated 反转在 gate2 已出两条合格储备（H10+IV T3K S2.07/F1.38/self0.640、H20 T1K S1.63/F1.03/self0.461），但 H10+IV 在 TOP1000 self 高达 0.731，说明 self 主要来自与主池重叠的股票集合而非信号本身。本批验证三条降低重叠的路径：(1) 换窗口到 5/20 日；(2) 收紧成交量门控到 1.5*adv20、成交量分位>0.7、成交额超 20 日均值，只在高冲击日交易；(3) TOP1000 上调 IV 权重到 0.3/0.7 看 quality 腿是否替代反转腿的重叠。TOP3000 上把 decay 拉到 10 试换手下降。目标 delay1 S>=1.5/F>=1.2、self<0.65，并与 VkM26n7A、88Gak3dX、REVCORE 日相关<0.6。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP1000",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "decay": 5,
+    "truncation": 0.01,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "G3_H20_IV_T3K",
+      "expression": "trade_when(volume > adv20, rank(-ts_rank(returns, 20)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)), volume < 0)",
+      "settings": {"universe": "TOP3000"},
+      "priority": 0.99
+    },
+    {
+      "label": "G3_H5_IV_T3K",
+      "expression": "trade_when(volume > adv20, rank(-ts_rank(returns, 5)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)), volume < 0)",
+      "settings": {"universe": "TOP3000"},
+      "priority": 0.97
+    },
+    {
+      "label": "G3_H10_IV15_T3K",
+      "expression": "trade_when(volume > 1.5 * adv20, rank(-ts_rank(returns, 10)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)), volume < 0)",
+      "settings": {"universe": "TOP3000"},
+      "priority": 0.95
+    },
+    {
+      "label": "G3_H10_VR70_T3K",
+      "expression": "trade_when(ts_rank(volume, 20) > 0.7, rank(-ts_rank(returns, 10)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)), volume < 0)",
+      "settings": {"universe": "TOP3000"},
+      "priority": 0.93
+    },
+    {
+      "label": "G3_H10_DOLLAR_T3K",
+      "expression": "trade_when(volume * close > ts_mean(volume * close, 20), rank(-ts_rank(returns, 10)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)), volume < 0)",
+      "settings": {"universe": "TOP3000"},
+      "priority": 0.91
+    },
+    {
+      "label": "G3_H20_IV15_T3K",
+      "expression": "trade_when(volume > 1.5 * adv20, rank(-ts_rank(returns, 20)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)), volume < 0)",
+      "settings": {"universe": "TOP3000"},
+      "priority": 0.89
+    },
+    {
+      "label": "G3_H10_IV03_T1K",
+      "expression": "trade_when(volume > adv20, rank(-ts_rank(returns, 10)) + 0.3 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)), volume < 0)",
+      "priority": 0.87
+    },
+    {
+      "label": "G3_H10_IV07_T1K",
+      "expression": "trade_when(volume > adv20, rank(-ts_rank(returns, 10)) + 0.7 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)), volume < 0)",
+      "priority": 0.85
+    },
+    {
+      "label": "G3_H10_IV_d10_T3K",
+      "expression": "trade_when(volume > adv20, rank(-ts_rank(returns, 10)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)), volume < 0)",
+      "settings": {"universe": "TOP3000", "decay": 10},
+      "priority": 0.83
+    },
+    {
+      "label": "G3_H10_IV_DOLLAR_T1K",
+      "expression": "trade_when(volume * close > ts_mean(volume * close, 20), rank(-ts_rank(returns, 10)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)), volume < 0)",
+      "priority": 0.81
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "batch": "gate6_20261129",
+  "hypothesis": "gate5 两个加分项各自独立有效：INDUSTRY 中性化把 MARKET 版 S 从 1.97 抬到 2.17（相关只升到 0.558），1.2*adv20 门控把 S 抬到 2.13（相关 0.589）。本批把两者叠加，并做归因与稳健性：(1) IND×1.2×ROE 作为主预测，看 S 能否到 2.3；(2) IND×1.0 懒门控试 Sharpe 上限（相关风险最高）；(3) 去掉 ROE 只留 IV，分离 INDUSTRY 与质量腿各自的贡献；(4) SUBINDUSTRY×1.2/1.5，行业分层更细可能再抬 S；(5) 窗口 5/20、ROE 权重 0.5、decay 10、trunc 0.02 做稳健性。硬约束：self<0.65 且与 REVCORE 日相关<0.6，任何一项破线即放弃。目标 S>=2.1、F>=1.3、returns 尽量>=10%。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP3000",
+    "delay": 1,
+    "neutralization": "INDUSTRY",
+    "decay": 5,
+    "truncation": 0.01,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "G6_IND_IV12_ROE",
+      "expression": "trade_when(volume > 1.2 * adv20, rank(-ts_rank(returns, 10)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.3 * rank(ts_rank(operating_income / equity, 126)), volume < 0)",
+      "priority": 0.99
+    },
+    {
+      "label": "G6_IND_IV10_ROE",
+      "expression": "trade_when(volume > adv20, rank(-ts_rank(returns, 10)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.3 * rank(ts_rank(operating_income / equity, 126)), volume < 0)",
+      "priority": 0.97
+    },
+    {
+      "label": "G6_IND_IV12_IVONLY",
+      "expression": "trade_when(volume > 1.2 * adv20, rank(-ts_rank(returns, 10)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)), volume < 0)",
+      "priority": 0.95
+    },
+    {
+      "label": "G6_SUBIND_IV12_ROE",
+      "expression": "trade_when(volume > 1.2 * adv20, rank(-ts_rank(returns, 10)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.3 * rank(ts_rank(operating_income / equity, 126)), volume < 0)",
+      "settings": {"neutralization": "SUBINDUSTRY"},
+      "priority": 0.93
+    },
+    {
+      "label": "G6_SUBIND_IV15_ROE",
+      "expression": "trade_when(volume > 1.5 * adv20, rank(-ts_rank(returns, 10)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.3 * rank(ts_rank(operating_income / equity, 126)), volume < 0)",
+      "settings": {"neutralization": "SUBINDUSTRY"},
+      "priority": 0.91
+    },
+    {
+      "label": "G6_IND_IV12_ROE_H5",
+      "expression": "trade_when(volume > 1.2 * adv20, rank(-ts_rank(returns, 5)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.3 * rank(ts_rank(operating_income / equity, 126)), volume < 0)",
+      "priority": 0.89
+    },
+    {
+      "label": "G6_IND_IV12_ROE_H20",
+      "expression": "trade_when(volume > 1.2 * adv20, rank(-ts_rank(returns, 20)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.3 * rank(ts_rank(operating_income / equity, 126)), volume < 0)",
+      "priority": 0.87
+    },
+    {
+      "label": "G6_IND_IV12_ROE05",
+      "expression": "trade_when(volume > 1.2 * adv20, rank(-ts_rank(returns, 10)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126)), volume < 0)",
+      "priority": 0.85
+    },
+    {
+      "label": "G6_IND_IV12_ROE_D10",
+      "expression": "trade_when(volume > 1.2 * adv20, rank(-ts_rank(returns, 10)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.3 * rank(ts_rank(operating_income / equity, 126)), volume < 0)",
+      "settings": {"decay": 10},
+      "priority": 0.83
+    },
+    {
+      "label": "G6_IND_IV12_ROE_TR02",
+      "expression": "trade_when(volume > 1.2 * adv20, rank(-ts_rank(returns, 10)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.3 * rank(ts_rank(operating_income / equity, 126)), volume < 0)",
+      "settings": {"truncation": 0.02},
+      "priority": 0.81
+    }
+  ]
+}

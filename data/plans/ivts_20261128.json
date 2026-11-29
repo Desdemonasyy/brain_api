@@ -1,0 +1,77 @@
+{
+  "batch": "ivts_20261128",
+  "hypothesis": "换到 IV 期限结构：已提交池用的全是同一期限的 IV/HV 水平比（call_60 或 call_120 ÷ parkinson 同期限），从没测过跨期限的斜率。斜率 = call_30/call_360，反映事件不确定性集中在近端还是远端：近端抬升（比值高）通常意味着近期有财报/事件或压力，属于已被定价的短期风险；远端抬升意味着长期不确定性上升。曲率 (call_30 + call_360 - 2*call_180)/call_180 刻画期限结构的凸性，是另一维独立信息。同时用 put 链和 mean_skew 的期限差做交叉验证。全部为期权隐含信息，与反转/ROE/应计正交。目标 S>=1.25/F>=1.0，与 legJOM22 本地相关 <0.5。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP1000",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "decay": 10,
+    "truncation": 0.01,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "TS_30_360_t1000_d10",
+      "expression": "rank(implied_volatility_call_30 / implied_volatility_call_360)",
+      "settings": {"universe": "TOP1000", "decay": 10},
+      "priority": 0.96
+    },
+    {
+      "label": "TS_neg_30_360_t1000_d10",
+      "expression": "-rank(implied_volatility_call_30 / implied_volatility_call_360)",
+      "settings": {"universe": "TOP1000", "decay": 10},
+      "priority": 0.95
+    },
+    {
+      "label": "TS_90_360_t1000_d10",
+      "expression": "rank(implied_volatility_call_90 / implied_volatility_call_360)",
+      "settings": {"universe": "TOP1000", "decay": 10},
+      "priority": 0.93
+    },
+    {
+      "label": "TS_z_30_360_t1000_d10",
+      "expression": "rank(ts_zscore(implied_volatility_call_30 / implied_volatility_call_360, 60))",
+      "settings": {"universe": "TOP1000", "decay": 10},
+      "priority": 0.94
+    },
+    {
+      "label": "TS_CURV_t1000_d10",
+      "expression": "rank((implied_volatility_call_30 + implied_volatility_call_360 - 2 * implied_volatility_call_180) / implied_volatility_call_180)",
+      "settings": {"universe": "TOP1000", "decay": 10},
+      "priority": 0.92
+    },
+    {
+      "label": "TS_neg_CURV_t1000_d10",
+      "expression": "-rank((implied_volatility_call_30 + implied_volatility_call_360 - 2 * implied_volatility_call_180) / implied_volatility_call_180)",
+      "settings": {"universe": "TOP1000", "decay": 10},
+      "priority": 0.91
+    },
+    {
+      "label": "TS_PUT_30_360_t1000_d10",
+      "expression": "rank(implied_volatility_put_30 / implied_volatility_put_360)",
+      "settings": {"universe": "TOP1000", "decay": 10},
+      "priority": 0.90
+    },
+    {
+      "label": "TS_SKEW_30_360_t1000_d10",
+      "expression": "rank(implied_volatility_mean_skew_30 - implied_volatility_mean_skew_360)",
+      "settings": {"universe": "TOP1000", "decay": 10},
+      "priority": 0.89
+    },
+    {
+      "label": "TS_plus_IVHV_t1000_d10",
+      "expression": "rank(implied_volatility_call_30 / implied_volatility_call_360) + 0.5 * rank(implied_volatility_call_60 / parkinson_volatility_60)",
+      "settings": {"universe": "TOP1000", "decay": 10},
+      "priority": 0.88
+    },
+    {
+      "label": "TS_30_360_t500_d20",
+      "expression": "rank(implied_volatility_call_30 / implied_volatility_call_360)",
+      "settings": {"universe": "TOP500", "decay": 20},
+      "priority": 0.87
+    }
+  ]
+}

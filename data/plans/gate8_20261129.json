@@ -1,0 +1,71 @@
+{
+  "batch": "gate8_20261129",
+  "hypothesis": "gate7 探针发现一个全新且正交的驱动：model16 的 analyst_revision_rank_derivative / multi_factor_acceleration_score_derivative / relative_valuation_rank_derivative 三条其实完全等价（互相 1.000），原始 S=-0.83，取反后 +0.83，且与现有池系统性负相关（REVCORE -0.25、TOP200 冠军 -0.15、gate6 冠军 -0.36）。负相关腿对组合 Sharpe 是净增益：gate6 冠军 S2.41，若叠加等风险、rho=-0.3 的 0.83 腿，理论上组合 S 可到 2.7 左右。本批把 -rank(derivative) 作为第四腿加到 INDUSTRY×1.2×ROE 结构上，扫权重 0.5/1/2/3，并测 MARKET×1.5、TOP1000、decay10、去 ROE、trunc 0.02、平滑版。目标 S>=2.6、F>=1.4、self<0.65、与 REVCORE 相关<0.6。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP3000",
+    "delay": 1,
+    "neutralization": "INDUSTRY",
+    "decay": 5,
+    "truncation": 0.01,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "G8_ROE_DERIV_W1",
+      "expression": "trade_when(volume > 1.2 * adv20, rank(-ts_rank(returns, 10)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.3 * rank(ts_rank(operating_income / equity, 126)) - 1.0 * rank(ts_backfill(analyst_revision_rank_derivative, 5)), volume < 0)",
+      "priority": 0.99
+    },
+    {
+      "label": "G8_ROE_DERIV_W2",
+      "expression": "trade_when(volume > 1.2 * adv20, rank(-ts_rank(returns, 10)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.3 * rank(ts_rank(operating_income / equity, 126)) - 2.0 * rank(ts_backfill(analyst_revision_rank_derivative, 5)), volume < 0)",
+      "priority": 0.97
+    },
+    {
+      "label": "G8_ROE_DERIV_W3",
+      "expression": "trade_when(volume > 1.2 * adv20, rank(-ts_rank(returns, 10)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.3 * rank(ts_rank(operating_income / equity, 126)) - 3.0 * rank(ts_backfill(analyst_revision_rank_derivative, 5)), volume < 0)",
+      "priority": 0.95
+    },
+    {
+      "label": "G8_ROE_DERIV_W05",
+      "expression": "trade_when(volume > 1.2 * adv20, rank(-ts_rank(returns, 10)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.3 * rank(ts_rank(operating_income / equity, 126)) - 0.5 * rank(ts_backfill(analyst_revision_rank_derivative, 5)), volume < 0)",
+      "priority": 0.93
+    },
+    {
+      "label": "G8_ROE_DERIV_W2_SMOOTH",
+      "expression": "trade_when(volume > 1.2 * adv20, rank(-ts_rank(returns, 10)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.3 * rank(ts_rank(operating_income / equity, 126)) - 2.0 * rank(ts_mean(ts_backfill(analyst_revision_rank_derivative, 5), 5)), volume < 0)",
+      "priority": 0.91
+    },
+    {
+      "label": "G8_MKT15_ROE_DERIV_W2",
+      "expression": "trade_when(volume > 1.5 * adv20, rank(-ts_rank(returns, 10)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.3 * rank(ts_rank(operating_income / equity, 126)) - 2.0 * rank(ts_backfill(analyst_revision_rank_derivative, 5)), volume < 0)",
+      "settings": {"neutralization": "MARKET"},
+      "priority": 0.89
+    },
+    {
+      "label": "G8_T1K_ROE_DERIV_W2",
+      "expression": "trade_when(volume > 1.2 * adv20, rank(-ts_rank(returns, 10)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.3 * rank(ts_rank(operating_income / equity, 126)) - 2.0 * rank(ts_backfill(analyst_revision_rank_derivative, 5)), volume < 0)",
+      "settings": {"universe": "TOP1000"},
+      "priority": 0.87
+    },
+    {
+      "label": "G8_ROE_DERIV_W2_D10",
+      "expression": "trade_when(volume > 1.2 * adv20, rank(-ts_rank(returns, 10)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.3 * rank(ts_rank(operating_income / equity, 126)) - 2.0 * rank(ts_backfill(analyst_revision_rank_derivative, 5)), volume < 0)",
+      "settings": {"decay": 10},
+      "priority": 0.85
+    },
+    {
+      "label": "G8_ROE_DERIV_W2_TR02",
+      "expression": "trade_when(volume > 1.2 * adv20, rank(-ts_rank(returns, 10)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.3 * rank(ts_rank(operating_income / equity, 126)) - 2.0 * rank(ts_backfill(analyst_revision_rank_derivative, 5)), volume < 0)",
+      "settings": {"truncation": 0.02},
+      "priority": 0.83
+    },
+    {
+      "label": "G8_IV_DERIV_W2",
+      "expression": "trade_when(volume > 1.2 * adv20, rank(-ts_rank(returns, 10)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) - 2.0 * rank(ts_backfill(analyst_revision_rank_derivative, 5)), volume < 0)",
+      "priority": 0.81
+    }
+  ]
+}

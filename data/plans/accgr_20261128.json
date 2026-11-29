@@ -1,0 +1,77 @@
+{
+  "batch": "accgr_20261128",
+  "hypothesis": "换到应计与资产增长：这是基本面里与反转/IV/ROE 机制独立的两个已证实异象。(1) 应计项 acc=(net income - operating cash flow)/assets，高应计公司未来收益差（Sloan 1996），故取负号做多低应计；(2) 资产增长 ag=d(assets,252)/assets，激进扩张的公司后续跑输（Cooper-Gulen-Schill 2008），取负号。应计用利润与现金流的差额，属会计质量；资产增长属投资扩张，二者都与盈利水平（ROE）、估值（E/P）、期权隐含波动无关。fundamental6 字段已核对全部存在。目标 S>=1.25/F>=1.0，与 legJOM22 本地相关 <0.5。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP3000",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "decay": 20,
+    "truncation": 0.01,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "ACC_252_t3000_d20",
+      "expression": "-rank(ts_mean((income - cashflow_op) / assets, 252))",
+      "settings": {"universe": "TOP3000", "decay": 20},
+      "priority": 0.96
+    },
+    {
+      "label": "ACC_63_t3000_d10",
+      "expression": "-rank(ts_mean((income - cashflow_op) / assets, 63))",
+      "settings": {"universe": "TOP3000", "decay": 10},
+      "priority": 0.94
+    },
+    {
+      "label": "ACC_BS_63_t3000_d10",
+      "expression": "-rank(ts_mean((ts_delta(receivable, 252) + ts_delta(inventory, 252) - ts_delta(liabilities_curr, 252)) / assets, 63))",
+      "settings": {"universe": "TOP3000", "decay": 10},
+      "priority": 0.90
+    },
+    {
+      "label": "AG_252_t3000_d20",
+      "expression": "-rank(ts_delta(assets, 252) / ts_delay(assets, 252))",
+      "settings": {"universe": "TOP3000", "decay": 20},
+      "priority": 0.96
+    },
+    {
+      "label": "AG_126_t3000_d10",
+      "expression": "-rank(ts_delta(assets, 126) / ts_delay(assets, 126))",
+      "settings": {"universe": "TOP3000", "decay": 10},
+      "priority": 0.93
+    },
+    {
+      "label": "AG_252_t1000_d20",
+      "expression": "-rank(ts_delta(assets, 252) / ts_delay(assets, 252))",
+      "settings": {"universe": "TOP1000", "decay": 20},
+      "priority": 0.92
+    },
+    {
+      "label": "AG_EXSALES_t3000_d20",
+      "expression": "-rank(ts_delta(assets, 252) / ts_delay(assets, 252) - ts_delta(sales, 252) / ts_delay(sales, 252))",
+      "settings": {"universe": "TOP3000", "decay": 20},
+      "priority": 0.91
+    },
+    {
+      "label": "NOAG_252_t3000_d20",
+      "expression": "noa = (assets - cash) - (liabilities - debt);\n-rank(ts_delta(noa, 252) / ts_delay(noa, 252))",
+      "settings": {"universe": "TOP3000", "decay": 20},
+      "priority": 0.90
+    },
+    {
+      "label": "ACC_AG_t3000_d20",
+      "expression": "-rank(ts_mean((income - cashflow_op) / assets, 252)) - 0.5 * rank(ts_delta(assets, 252) / ts_delay(assets, 252))",
+      "settings": {"universe": "TOP3000", "decay": 20},
+      "priority": 0.89
+    },
+    {
+      "label": "ACC_AG_ROE_t3000_d20",
+      "expression": "-rank(ts_mean((income - cashflow_op) / assets, 252)) - 0.5 * rank(ts_delta(assets, 252) / ts_delay(assets, 252)) + 0.8 * rank(ts_rank(operating_income / equity, 63))",
+      "settings": {"universe": "TOP3000", "decay": 20},
+      "priority": 0.88
+    }
+  ]
+}

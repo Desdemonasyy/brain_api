@@ -1,0 +1,89 @@
+{
+  "batch": "logic2_20261128",
+  "hypothesis": "逻辑门方向已有 55 条结果，结论收敛：门本身只有 trade_when(volume>adv20, 反转, volume<0) 有效，退出门/下跌门/regime switch/放量动量全部证伪。当前最优纯门控 H10_t1000_d5(xAlwRJGp) S1.80/F1.13/T34.8%/R13.77%，与 legJOM22 本地相关 -0.022；加 ROE 后 H10_roe_t1000_d18(e718rAkp) S1.64/F1.36/T14.25%，相关 0.266。两条都卡在同一处：换手要么太高，要么被 decay 压丢 Sharpe。本批不再新增门形态，只做三件事：(1) 在 h10 上扫 decay 20/25/30，把 TOP1000 换手压到 12.5% 以下看 Fitness 能否守住 1.3；(2) 把宇宙从 TOP1000 收一档到 TOP500，兼顾宽度和换手；(3) 把 ROE 腿换成现金流/资产、营业利润率两个不同的质量口径，制造与已提交 legJOM22 的差异。另加双窗口反转、时序放量门、INDUSTRY 中性化、trunc 0.05 四个单因素对照。目标是找到 S>=1.5、T<=12.5%、与 legJOM22 相关 <0.5 的第二梯队候选。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP200",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "decay": 5,
+    "truncation": 0.01,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "H10_t1000_d20",
+      "expression": "trade_when(volume > adv20, rank(-ts_rank(returns, 10)), volume < 0)",
+      "settings": {"universe": "TOP1000", "decay": 20},
+      "priority": 0.95
+    },
+    {
+      "label": "H10_t1000_d25",
+      "expression": "trade_when(volume > adv20, rank(-ts_rank(returns, 10)), volume < 0)",
+      "settings": {"universe": "TOP1000", "decay": 25},
+      "priority": 0.94
+    },
+    {
+      "label": "H10_t1000_d30",
+      "expression": "trade_when(volume > adv20, rank(-ts_rank(returns, 10)), volume < 0)",
+      "settings": {"universe": "TOP1000", "decay": 30},
+      "priority": 0.93
+    },
+    {
+      "label": "H10_t500_d15",
+      "expression": "trade_when(volume > adv20, rank(-ts_rank(returns, 10)), volume < 0)",
+      "settings": {"universe": "TOP500", "decay": 15},
+      "priority": 0.90
+    },
+    {
+      "label": "H10_t500_d25",
+      "expression": "trade_when(volume > adv20, rank(-ts_rank(returns, 10)), volume < 0)",
+      "settings": {"universe": "TOP500", "decay": 25},
+      "priority": 0.89
+    },
+    {
+      "label": "H10_cf_t1000_d18",
+      "expression": "if_else(volume > adv20, rank(-ts_rank(returns, 10)), 0) + 0.8 * rank(ts_rank(cashflow_op / assets, 63))",
+      "settings": {"universe": "TOP1000", "decay": 18},
+      "priority": 0.92
+    },
+    {
+      "label": "H10_opm_t1000_d18",
+      "expression": "if_else(volume > adv20, rank(-ts_rank(returns, 10)), 0) + 0.8 * rank(ts_rank(operating_income / sales, 63))",
+      "settings": {"universe": "TOP1000", "decay": 18},
+      "priority": 0.91
+    },
+    {
+      "label": "H10_cf_t200_d18",
+      "expression": "if_else(volume > adv20, rank(-ts_rank(returns, 10)), 0) + 0.8 * rank(ts_rank(cashflow_op / assets, 63))",
+      "settings": {"universe": "TOP200", "decay": 18},
+      "priority": 0.88
+    },
+    {
+      "label": "H10_mixwin_t1000_d20",
+      "expression": "trade_when(volume > adv20, rank(-ts_rank(returns, 5)) + rank(-ts_rank(returns, 10)), volume < 0)",
+      "settings": {"universe": "TOP1000", "decay": 20},
+      "priority": 0.86
+    },
+    {
+      "label": "H10_trvol_t1000_d20",
+      "expression": "trade_when(ts_rank(volume, 20) > 0.7, rank(-ts_rank(returns, 10)), volume < 0)",
+      "settings": {"universe": "TOP1000", "decay": 20},
+      "priority": 0.85
+    },
+    {
+      "label": "H10_t1000_ind_d20",
+      "expression": "trade_when(volume > adv20, rank(-ts_rank(returns, 10)), volume < 0)",
+      "settings": {"universe": "TOP1000", "neutralization": "INDUSTRY", "decay": 20},
+      "priority": 0.84
+    },
+    {
+      "label": "H10_t1000_tr05_d20",
+      "expression": "trade_when(volume > adv20, rank(-ts_rank(returns, 10)), volume < 0)",
+      "settings": {"universe": "TOP1000", "truncation": 0.05, "decay": 20},
+      "priority": 0.83
+    }
+  ]
+}

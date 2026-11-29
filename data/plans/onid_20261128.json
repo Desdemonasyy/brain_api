@@ -1,0 +1,77 @@
+{
+  "batch": "onid_20261128",
+  "hypothesis": "换骨架：此前所有可提交 alpha 都建立在反转+ROE+IV/新闻四腿上，逻辑门方向已饱和。本批改用隔夜/日内收益分解这一正交结构：ON=open/ts_delay(close,1)-1，ID=close/open-1。美股隔夜段主要由盘后消息与散户情绪驱动，日内段主要由机构流动性与做市商对冲驱动，二者方向相反（隔夜动量、日内反转），因此 ON 与 ON-ID 差值是全新信号源，与现有 level 类基本面/期权骨架应低相关。同时用 ID_rev、VWAP 偏离、日内区间位置三条纯价量线做对照，确认哪条结构真正有效。目标 S>=1.25/F>=1.0，且与 legJOM22 本地相关 <0.5。全部只使用 pv1 基础字段，字段风险为零。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP1000",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "decay": 10,
+    "truncation": 0.01,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "ON_mom_20_t1000_d10",
+      "expression": "rank(ts_mean(open / ts_delay(close, 1) - 1, 20))",
+      "settings": {"universe": "TOP1000", "decay": 10},
+      "priority": 0.96
+    },
+    {
+      "label": "ON_mom_60_t1000_d18",
+      "expression": "rank(ts_mean(open / ts_delay(close, 1) - 1, 60))",
+      "settings": {"universe": "TOP1000", "decay": 18},
+      "priority": 0.95
+    },
+    {
+      "label": "ON_mom_10_t200_d5",
+      "expression": "rank(ts_mean(open / ts_delay(close, 1) - 1, 10))",
+      "settings": {"universe": "TOP200", "decay": 5},
+      "priority": 0.92
+    },
+    {
+      "label": "ONmID_20_t1000_d10",
+      "expression": "rank(ts_mean(open / ts_delay(close, 1) - 1, 20) - ts_mean(close / open - 1, 20))",
+      "settings": {"universe": "TOP1000", "decay": 10},
+      "priority": 0.96
+    },
+    {
+      "label": "ONmID_60_t1000_d18",
+      "expression": "rank(ts_mean(open / ts_delay(close, 1) - 1, 60) - ts_mean(close / open - 1, 60))",
+      "settings": {"universe": "TOP1000", "decay": 18},
+      "priority": 0.94
+    },
+    {
+      "label": "ONm20_IDrev5_t1000_d10",
+      "expression": "rank(ts_mean(open / ts_delay(close, 1) - 1, 20)) - rank(ts_mean(close / open - 1, 5))",
+      "settings": {"universe": "TOP1000", "decay": 10},
+      "priority": 0.93
+    },
+    {
+      "label": "ID_rev_5_t1000_d5",
+      "expression": "-rank(ts_mean(close / open - 1, 5))",
+      "settings": {"universe": "TOP1000", "decay": 5},
+      "priority": 0.88
+    },
+    {
+      "label": "VWAP_dev_rev_5_t1000_d5",
+      "expression": "-rank(ts_mean(close / vwap - 1, 5))",
+      "settings": {"universe": "TOP1000", "decay": 5},
+      "priority": 0.87
+    },
+    {
+      "label": "RangePos_rev_5_t1000_d5",
+      "expression": "-rank(ts_mean((close - low) / (high - low + 0.0001) - 0.5, 5))",
+      "settings": {"universe": "TOP1000", "decay": 5},
+      "priority": 0.86
+    },
+    {
+      "label": "ONm20_volshock_t1000_d10",
+      "expression": "rank(ts_mean(open / ts_delay(close, 1) - 1, 20)) + 0.5 * rank(ts_zscore(volume, 20))",
+      "settings": {"universe": "TOP1000", "decay": 10},
+      "priority": 0.85
+    }
+  ]
+}

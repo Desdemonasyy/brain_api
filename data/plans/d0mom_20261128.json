@@ -1,0 +1,81 @@
+{
+  "batch": "d0mom_20261128",
+  "hypothesis": "88Gak3dX 的 F2.34 已经很高，但要保持 S 就必须加衰减，加衰减又抬 self（0.707→0.742）。慢速价格类信号是另一条路：52 周高点接近度（锚定效应）和 12-1 动量天然换手低、F 高，且与日内反转机制不重叠。本批先测纯信号（不加质量/波动腿）确认强度与相关性，再决定是否组合。目标：单腿 S>=1.0 且与 88Gak3dX 日相关 <0.4。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP1000",
+    "delay": 0,
+    "neutralization": "SUBINDUSTRY",
+    "decay": 10,
+    "truncation": 0.02,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "D0_HI52_only",
+      "expression": "rank(ts_rank(close, 252))",
+      "settings": {
+        "decay": 10
+      },
+      "priority": 0.96
+    },
+    {
+      "label": "D0_HI26_only",
+      "expression": "rank(ts_rank(close, 126))",
+      "settings": {
+        "decay": 10
+      },
+      "priority": 0.95
+    },
+    {
+      "label": "D0_MOM12_1_only",
+      "expression": "rank(ts_delay(close, 21) / ts_delay(close, 252) - 1)",
+      "settings": {
+        "decay": 10
+      },
+      "priority": 0.94
+    },
+    {
+      "label": "D0_HI52_IV_ROE",
+      "expression": "rank(ts_rank(close, 252)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "settings": {
+        "decay": 10
+      },
+      "priority": 0.93
+    },
+    {
+      "label": "D0_MOM12_1_ROE",
+      "expression": "rank(ts_delay(close, 21) / ts_delay(close, 252) - 1) + 0.5 * rank(ts_rank(operating_income / equity, 126))",
+      "settings": {
+        "decay": 10
+      },
+      "priority": 0.92
+    },
+    {
+      "label": "D0_HI52_MOM12_MIX",
+      "expression": "0.6 * rank(ts_rank(close, 252)) + 0.6 * rank(ts_delay(close, 21) / ts_delay(close, 252) - 1)",
+      "settings": {
+        "decay": 10
+      },
+      "priority": 0.91
+    },
+    {
+      "label": "D0_HI52_IV",
+      "expression": "rank(ts_rank(close, 252)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20))",
+      "settings": {
+        "decay": 10
+      },
+      "priority": 0.9
+    },
+    {
+      "label": "D0_HI52_d5",
+      "expression": "rank(ts_rank(close, 252))",
+      "settings": {
+        "decay": 5
+      },
+      "priority": 0.89
+    }
+  ]
+}

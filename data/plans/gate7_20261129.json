@@ -1,0 +1,67 @@
+{
+  "batch": "gate7_20261129",
+  "hypothesis": "现有低相关池里的高 Sharpe 全部来自两个成熟驱动：gate 门控反转（S2.4）和 SUB_FwdEP/TOP200 四腿（S2.6~2.97），后者周边已被 0.88+ 重复占满。要继续提升必须引入未用过的数据源。可用数据里 model16（基本面因子评分）、model51（系统性风险/beta）、fundamental2（财报附注/SBC）此前从未出现在任何表达式里。本批是探针批：每条单腿或少量腿，只为测量新字段在 delay1 TOP3000 上的独立 Sharpe 与对现有池的相关，不追求直接达标。重点看 model16 的 *_derivative 系列（覆盖率 1.0，是评分的变化率，属于新动量源）与 model51 的低 beta/降 beta。任何一条单腿 S>=0.8 且与 REVCORE/CHAMP 相关<0.4，就值得下一批做多腿复合。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP3000",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "decay": 5,
+    "truncation": 0.01,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "P_M16_QUALITY",
+      "expression": "rank(ts_backfill(fscore_quality, 20))",
+      "priority": 0.99
+    },
+    {
+      "label": "P_M16_TOTAL",
+      "expression": "rank(ts_backfill(fscore_total, 20))",
+      "priority": 0.97
+    },
+    {
+      "label": "P_M16_ACCEL",
+      "expression": "rank(ts_backfill(fscore_surface_accel, 20))",
+      "priority": 0.95
+    },
+    {
+      "label": "P_M16_ANLREV_DERIV",
+      "expression": "rank(ts_backfill(analyst_revision_rank_derivative, 5))",
+      "priority": 0.93
+    },
+    {
+      "label": "P_M16_MULTIACCEL",
+      "expression": "rank(ts_backfill(multi_factor_acceleration_score_derivative, 5))",
+      "priority": 0.91
+    },
+    {
+      "label": "P_M16_RELVAL_DERIV",
+      "expression": "rank(ts_backfill(relative_valuation_rank_derivative, 5))",
+      "priority": 0.89
+    },
+    {
+      "label": "P_M16_4LEG",
+      "expression": "rank(ts_backfill(fscore_value, 20)) + rank(ts_backfill(fscore_quality, 20)) + rank(ts_backfill(fscore_growth, 20)) + rank(ts_backfill(fscore_momentum, 20))",
+      "priority": 0.87
+    },
+    {
+      "label": "P_M51_LOWBETA",
+      "expression": "-rank(ts_backfill(beta_last_90_days_spy, 20))",
+      "priority": 0.85
+    },
+    {
+      "label": "P_M51_BETA_DELTA",
+      "expression": "-rank(ts_delta(ts_backfill(beta_last_30_days_spy, 20), 20))",
+      "priority": 0.83
+    },
+    {
+      "label": "P_F2_SBC",
+      "expression": "-rank(ts_backfill(allocated_sbp_expense_total / sales, 60))",
+      "priority": 0.81
+    }
+  ]
+}
