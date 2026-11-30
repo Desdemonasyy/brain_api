@@ -1,0 +1,74 @@
+{
+  "batch": "spec_20261130",
+  "hypothesis": "目标 SPECTACULAR：实测三条 SPECTACULAR 样本 F=3.62/2.52/2.60，共性是 FwdEP(anl4_afv4_eps_mean)腿 + 低换手(T7.6%~19.7%) + MARKET + trunc0.01。F≈S*sqrt(R/T)，故需 R>=18% 且 T<=13%。本批把今日新发现的低IV条件化反转(self 低、S2.11)与 FwdEP 锚组合：FwdEP 负责抬 R，LOIV 负责正交与 S，同业ROE负责降 self。另测条件化 VWAP/区间位置版本。全部 TOP3000+MARKET+trunc0.01 压相关。验收 S>=2.3、F>=2.5、self<0.65。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP3000",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "decay": 12,
+    "truncation": 0.01,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "SP_LOIV_EP",
+      "expression": "if_else(rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) < 0.3, -ts_rank(returns, 5), 0) + rank(ts_rank(anl4_afv4_eps_mean / close, 126)) + 0.5 * group_rank(ts_rank(operating_income / equity, 126), subindustry)",
+      "priority": 0.99
+    },
+    {
+      "label": "SP_LOIV_EP_d20",
+      "expression": "if_else(rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) < 0.3, -ts_rank(returns, 5), 0) + rank(ts_rank(anl4_afv4_eps_mean / close, 126)) + 0.5 * group_rank(ts_rank(operating_income / equity, 126), subindustry)",
+      "settings": {"decay": 20},
+      "priority": 0.97
+    },
+    {
+      "label": "SP_LOIV_EP252",
+      "expression": "if_else(rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) < 0.3, -ts_rank(returns, 5), 0) + rank(ts_rank(anl4_afv4_eps_mean / close, 252)) + 0.5 * group_rank(ts_rank(operating_income / equity, 126), subindustry)",
+      "priority": 0.96
+    },
+    {
+      "label": "SP_LOIV_EP_ROE08",
+      "expression": "if_else(rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) < 0.3, -ts_rank(returns, 5), 0) + rank(ts_rank(anl4_afv4_eps_mean / close, 126)) + 0.8 * group_rank(ts_rank(operating_income / equity, 126), subindustry)",
+      "priority": 0.95
+    },
+    {
+      "label": "SP_LOIV_EP_IV",
+      "expression": "if_else(rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) < 0.3, -ts_rank(returns, 5), 0) + rank(ts_rank(anl4_afv4_eps_mean / close, 126)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * group_rank(ts_rank(operating_income / equity, 126), subindustry)",
+      "settings": {"decay": 15},
+      "priority": 0.94
+    },
+    {
+      "label": "SP_LOIV_EP_BUZZ",
+      "expression": "if_else(rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) < 0.3, -ts_rank(returns, 5), 0) + rank(ts_rank(anl4_afv4_eps_mean / close, 126)) + 0.5 * group_rank(ts_rank(operating_income / equity, 126), subindustry) + 0.8 * rank(ts_backfill(scl12_buzz, 60))",
+      "settings": {"decay": 15},
+      "priority": 0.93
+    },
+    {
+      "label": "SP_LOIV_BUZZ",
+      "expression": "if_else(rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) < 0.3, -ts_rank(returns, 5), 0) + 0.5 * group_rank(ts_rank(operating_income / equity, 126), subindustry) + 0.8 * rank(ts_backfill(scl12_buzz, 60))",
+      "settings": {"decay": 15},
+      "priority": 0.90
+    },
+    {
+      "label": "SP_LOIV_VWAP_EP",
+      "expression": "if_else(rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) < 0.3, -ts_mean(vwap / open - 1, 3), 0) + rank(ts_rank(anl4_afv4_eps_mean / close, 126)) + 0.5 * group_rank(ts_rank(operating_income / equity, 126), subindustry)",
+      "settings": {"decay": 15},
+      "priority": 0.92
+    },
+    {
+      "label": "SP_LOIV_RNG_EP",
+      "expression": "if_else(rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) < 0.3, -ts_mean((close - low) / (high - low), 3), 0) + rank(ts_rank(anl4_afv4_eps_mean / close, 126)) + 0.5 * group_rank(ts_rank(operating_income / equity, 126), subindustry)",
+      "settings": {"decay": 15},
+      "priority": 0.91
+    },
+    {
+      "label": "SP_LOIV_EP_T1K",
+      "expression": "if_else(rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) < 0.3, -ts_rank(returns, 5), 0) + rank(ts_rank(anl4_afv4_eps_mean / close, 126)) + 0.5 * group_rank(ts_rank(operating_income / equity, 126), subindustry)",
+      "settings": {"universe": "TOP1000"},
+      "priority": 0.89
+    }
+  ]
+}

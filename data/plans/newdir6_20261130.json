@@ -1,0 +1,65 @@
+{
+  "batch": "newdir6_20261130",
+  "hypothesis": "同业相对族卡在 R8~9%/F1.8，需要新的收益来源或不同产品族。(1) delay0 版本：delay0 与 delay1 是两个产品族，PnL 路径不同，通常与 delay1 池相关更低，同时反转在 delay0 更强；(2) Amihud 非流动性溢价 rank(ts_mean(abs(returns)/(close*volume),20))，经典流动性风险溢价，独立于反转/基本面；(3) 分析师评级共识 vec_avg(anl4_basicdetailrec_ratingvalue)，此前只用过 EPS 修正；(4) 经营现金流收益率 cashflow_op/assets；(5) 目标价新闻情绪 rp_css_ptg。判定 S>=1.0 或入复合后抬 R。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP3000",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "decay": 12,
+    "truncation": 0.02,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "D0_PEER_REV10",
+      "expression": "group_rank(ts_rank(operating_income / equity, 126), subindustry) - group_rank(ts_rank(returns, 10), subindustry)",
+      "settings": {"delay": 0},
+      "priority": 0.95
+    },
+    {
+      "label": "D0_PEER_REV5",
+      "expression": "group_rank(ts_rank(operating_income / equity, 126), subindustry) - group_rank(ts_rank(returns, 5), subindustry)",
+      "settings": {"delay": 0},
+      "priority": 0.94
+    },
+    {
+      "label": "D0_PEER_REV10_ND",
+      "expression": "group_rank(ts_rank(operating_income / equity, 126), subindustry) - group_rank(ts_rank(returns, 10), subindustry) + 0.3 * rank(ts_backfill(news_post_vwap / news_ton_last - 1, 20))",
+      "settings": {"delay": 0},
+      "priority": 0.93
+    },
+    {
+      "label": "AMIHUD_20",
+      "expression": "rank(ts_mean(abs(returns) / (close * volume), 20))",
+      "priority": 0.92
+    },
+    {
+      "label": "AMIHUD_NEG",
+      "expression": "-rank(ts_mean(abs(returns) / (close * volume), 20))",
+      "priority": 0.90
+    },
+    {
+      "label": "RATING_AVG",
+      "expression": "rank(ts_backfill(vec_avg(anl4_basicdetailrec_ratingvalue), 20))",
+      "priority": 0.89
+    },
+    {
+      "label": "RATING_NEG",
+      "expression": "-rank(ts_backfill(vec_avg(anl4_basicdetailrec_ratingvalue), 20))",
+      "priority": 0.87
+    },
+    {
+      "label": "CFO_YIELD",
+      "expression": "rank(ts_backfill(cashflow_op / assets, 20))",
+      "priority": 0.86
+    },
+    {
+      "label": "PTG_SENT",
+      "expression": "rank(ts_mean(ts_backfill(rp_css_ptg, 20), 5))",
+      "priority": 0.85
+    }
+  ]
+}

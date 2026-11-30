@@ -1,0 +1,57 @@
+{
+  "batch": "news12_20261130",
+  "hypothesis": "news12(US News Data) 是新闻事件窗口微观结构，不是情绪数据：news_ton_last(新闻时点价)、news_post_vwap/pre_vwap(新闻后/前均价)、news_max_up/dn_ret(新闻后最大涨跌)、news_high/low_exc_stddev(上下影线标准化幅度)、news_indx_perf(相对SPY)、news_vol_stddev(新闻日量能)。11-29 只证伪了首分钟与最大涨跌，本批测未用过的构造：(1) 新闻后 VWAP 相对新闻时点价的漂移；(2) 新闻前后 VWAP 重定价；(3) 上下影线不对称；(4) 相对 SPY 超额的次日反转；(5) 新闻日量能冲击。判定单腿 S>=0.8 且与池子相关<0.4。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP2000",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "decay": 5,
+    "truncation": 0.01,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "NDRIFT_POST",
+      "expression": "rank(ts_backfill(news_post_vwap / news_ton_last - 1, 20))",
+      "priority": 0.95
+    },
+    {
+      "label": "NDRIFT_POST_NEG",
+      "expression": "-rank(ts_backfill(news_post_vwap / news_ton_last - 1, 20))",
+      "priority": 0.93
+    },
+    {
+      "label": "NDRIFT_PRE",
+      "expression": "rank(ts_backfill(news_pre_vwap / news_ton_last - 1, 20))",
+      "priority": 0.88
+    },
+    {
+      "label": "NREPRICE",
+      "expression": "rank(ts_backfill(news_post_vwap / news_pre_vwap - 1, 20))",
+      "priority": 0.90
+    },
+    {
+      "label": "NEXCUR_NET",
+      "expression": "rank(ts_backfill(news_max_up_ret + news_max_dn_ret, 20))",
+      "priority": 0.89
+    },
+    {
+      "label": "NEXCUR_ASYM",
+      "expression": "rank(ts_backfill(news_high_exc_stddev - news_low_exc_stddev, 20))",
+      "priority": 0.86
+    },
+    {
+      "label": "NRELPERF_NEG",
+      "expression": "-rank(ts_backfill(news_indx_perf, 20))",
+      "priority": 0.87
+    },
+    {
+      "label": "NVOL_SHOCK_NEG",
+      "expression": "-rank(ts_backfill(news_vol_stddev, 20))",
+      "priority": 0.84
+    }
+  ]
+}

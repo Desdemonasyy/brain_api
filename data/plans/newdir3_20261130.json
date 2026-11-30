@@ -1,0 +1,70 @@
+{
+  "batch": "newdir3_20261130",
+  "hypothesis": "把两个新发现复合，而不是继续调参数。发现1：FwdEP 相对自身 252 日历史的 z-score 正向有效（S1.11/F0.97，估值时序动量，与截面 FwdEP 均值回归方向相反）；发现2：同业相对构造（group_rank）单腿 S1.57~2.01 但换手高、F<1。复合逻辑：用慢速的估值 z-score 与同业相对 ROE 做底仓压换手，用同业相对反转/区间位置提收益，再用 IV/HV 做波动率条件；trunc 0.02 与 decay 10~15 抬 Fitness。目标 S>=1.9、F>=2.0、self<0.7。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP3000",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "decay": 10,
+    "truncation": 0.02,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "CX_EP_ROE",
+      "expression": "rank(ts_zscore(anl4_afv4_eps_mean / close, 252)) + group_rank(ts_rank(operating_income / equity, 126), subindustry)",
+      "priority": 0.95
+    },
+    {
+      "label": "CX_EP_ROE_IV",
+      "expression": "rank(ts_zscore(anl4_afv4_eps_mean / close, 252)) + group_rank(ts_rank(operating_income / equity, 126), subindustry) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20))",
+      "priority": 0.94
+    },
+    {
+      "label": "CX_EP_RNG_IV",
+      "expression": "rank(ts_zscore(anl4_afv4_eps_mean / close, 252)) - group_rank(ts_mean((close - low) / (high - low), 3), subindustry) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20))",
+      "priority": 0.92
+    },
+    {
+      "label": "CX_EP_REV_IV",
+      "expression": "rank(ts_zscore(anl4_afv4_eps_mean / close, 252)) - group_rank(ts_rank(returns, 10), subindustry) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20))",
+      "priority": 0.90
+    },
+    {
+      "label": "CX_ALL",
+      "expression": "rank(ts_zscore(anl4_afv4_eps_mean / close, 252)) + group_rank(ts_rank(operating_income / equity, 126), subindustry) - 0.7 * group_rank(ts_mean((close - low) / (high - low), 3), subindustry) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20))",
+      "priority": 0.88
+    },
+    {
+      "label": "CX_RNG_ROE",
+      "expression": "-group_rank(ts_mean((close - low) / (high - low), 3), subindustry) + group_rank(ts_rank(operating_income / equity, 126), subindustry)",
+      "priority": 0.86
+    },
+    {
+      "label": "CX_EP_IV",
+      "expression": "rank(ts_zscore(anl4_afv4_eps_mean / close, 252)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20))",
+      "priority": 0.84
+    },
+    {
+      "label": "CX_EP_ROE_d15",
+      "expression": "rank(ts_zscore(anl4_afv4_eps_mean / close, 252)) + group_rank(ts_rank(operating_income / equity, 126), subindustry)",
+      "settings": {"decay": 15},
+      "priority": 0.87
+    },
+    {
+      "label": "CX_EP_ROE_IV_d15",
+      "expression": "rank(ts_zscore(anl4_afv4_eps_mean / close, 252)) + group_rank(ts_rank(operating_income / equity, 126), subindustry) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20))",
+      "settings": {"decay": 15},
+      "priority": 0.86
+    },
+    {
+      "label": "CX_EP_ROE_IV_T1K",
+      "expression": "rank(ts_zscore(anl4_afv4_eps_mean / close, 252)) + group_rank(ts_rank(operating_income / equity, 126), subindustry) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20))",
+      "settings": {"universe": "TOP1000"},
+      "priority": 0.85
+    }
+  ]
+}

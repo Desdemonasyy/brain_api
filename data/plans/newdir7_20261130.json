@@ -1,0 +1,57 @@
+{
+  "batch": "newdir7_20261130",
+  "hypothesis": "换一类条件化构造（非调参）：把反转/动量按 IV、波动率、ROE 分桶，只在特定 regime 内做信号，或做组内排序。(1) 高 IV 子样本反转——高波动股收益幅度大，可抬 R；(2) 低 IV 子样本反转；(3) 高/低波动率子样本反转；(4) bucket(IV) 分桶内 group_rank 反转；(5) bucket(波动率) 分桶内反转；(6) ROE 分桶内反转/动量。判定 S>=1.2 或入复合抬 R、且与已提交池相关<0.5。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP3000",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "decay": 5,
+    "truncation": 0.02,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "REV_HI_IV",
+      "expression": "if_else(rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) > 0.7, -ts_rank(returns, 5), 0)",
+      "priority": 0.95
+    },
+    {
+      "label": "REV_LO_IV",
+      "expression": "if_else(rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) < 0.3, -ts_rank(returns, 5), 0)",
+      "priority": 0.91
+    },
+    {
+      "label": "REV_HI_VOL",
+      "expression": "if_else(rank(ts_std_dev(returns, 20)) > 0.7, -ts_rank(returns, 5), 0)",
+      "priority": 0.93
+    },
+    {
+      "label": "REV_LO_VOL",
+      "expression": "if_else(rank(ts_std_dev(returns, 20)) < 0.3, -ts_rank(returns, 20), 0)",
+      "priority": 0.88
+    },
+    {
+      "label": "BUCKET_REV_IV",
+      "expression": "group_rank(-ts_rank(returns, 5), bucket(rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)), range=\"0,1,0.2\"))",
+      "priority": 0.92
+    },
+    {
+      "label": "BUCKET_REV_VOL",
+      "expression": "group_rank(-ts_rank(returns, 5), bucket(rank(ts_std_dev(returns, 20)), range=\"0,1,0.2\"))",
+      "priority": 0.90
+    },
+    {
+      "label": "BUCKET_REV_ROE",
+      "expression": "group_rank(-ts_rank(returns, 10), bucket(rank(ts_rank(operating_income / equity, 126)), range=\"0,1,0.2\"))",
+      "priority": 0.87
+    },
+    {
+      "label": "BUCKET_MOM_ROE",
+      "expression": "group_rank(ts_rank(returns, 20), bucket(rank(ts_rank(operating_income / equity, 126)), range=\"0,1,0.2\"))",
+      "priority": 0.85
+    }
+  ]
+}

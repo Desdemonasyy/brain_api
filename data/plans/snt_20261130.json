@@ -1,0 +1,47 @@
+{
+  "batch": "snt_20261130",
+  "hypothesis": "SUPER 需要高 R 且不撞已提交池。FwdEP/buzz 抬 R 的路线已证实 self 0.77~0.94 全灭。socialmedia8(snt_social_value 情绪z分数 / snt_social_volume 推文量)是 14 个数据集中唯一完全未用过的源(仅 7026 用户)，先做 6 条单腿探针定方向与强度，S>=0.8 即进入与 LOIV/同业ROE 的复合。全部 TOP3000/MARKET/d12/trunc0.01。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP3000",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "decay": 12,
+    "truncation": 0.01,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "SNT_val",
+      "expression": "rank(ts_backfill(snt_social_value, 20))",
+      "priority": 0.95
+    },
+    {
+      "label": "SNT_val_rev",
+      "expression": "-rank(ts_backfill(snt_social_value, 20))",
+      "priority": 0.94
+    },
+    {
+      "label": "SNT_vol",
+      "expression": "rank(ts_backfill(snt_social_volume, 20))",
+      "priority": 0.93
+    },
+    {
+      "label": "SNT_val_chg",
+      "expression": "rank(ts_delta(ts_backfill(snt_social_value, 20), 5))",
+      "priority": 0.92
+    },
+    {
+      "label": "SNT_val_ma20",
+      "expression": "rank(ts_mean(ts_backfill(snt_social_value, 20), 20))",
+      "priority": 0.91
+    },
+    {
+      "label": "SNT_val_x_vol",
+      "expression": "rank(ts_backfill(snt_social_value, 20) * ts_backfill(snt_social_volume, 20))",
+      "priority": 0.90
+    }
+  ]
+}

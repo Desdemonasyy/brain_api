@@ -1,0 +1,47 @@
+{
+  "batch": "super7_20261130",
+  "hypothesis": "事实约束：F>=2.4 的结构 self 均>=0.8（LOIV_ROE 今日已提交占据该构造空间）；全同业化 super6 self 0.902 更差。转向低self最优解：S5_GRPREV_ROE_GRPRNG S2.89/F1.94 为纯同业三腿（同业10日反转+同业ROE+同业区间位置），参照 S4_GRPREV_ROE self0.549，预期 self<0.6。用 decay 20/30 压换手、TOP1000 抬 R、trunc0.02 抬 R，目标 F>=2.01(EXCELLENT) 且 self<0.6、S>=2.6。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP3000",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "decay": 12,
+    "truncation": 0.01,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "S7_PEER3_d20",
+      "expression": "-group_rank(ts_rank(returns, 10), subindustry) + 0.8 * group_rank(ts_rank(operating_income / equity, 126), subindustry) - 0.5 * group_rank(ts_mean((close - low) / (high - low), 3), subindustry)",
+      "settings": {"decay": 20},
+      "priority": 0.98
+    },
+    {
+      "label": "S7_PEER3_d30",
+      "expression": "-group_rank(ts_rank(returns, 10), subindustry) + 0.8 * group_rank(ts_rank(operating_income / equity, 126), subindustry) - 0.5 * group_rank(ts_mean((close - low) / (high - low), 3), subindustry)",
+      "settings": {"decay": 30},
+      "priority": 0.97
+    },
+    {
+      "label": "S7_PEER3_T1K",
+      "expression": "-group_rank(ts_rank(returns, 10), subindustry) + 0.8 * group_rank(ts_rank(operating_income / equity, 126), subindustry) - 0.5 * group_rank(ts_mean((close - low) / (high - low), 3), subindustry)",
+      "settings": {"universe": "TOP1000"},
+      "priority": 0.96
+    },
+    {
+      "label": "S7_PEER3_tr002",
+      "expression": "-group_rank(ts_rank(returns, 10), subindustry) + 0.8 * group_rank(ts_rank(operating_income / equity, 126), subindustry) - 0.5 * group_rank(ts_mean((close - low) / (high - low), 3), subindustry)",
+      "settings": {"truncation": 0.02},
+      "priority": 0.95
+    },
+    {
+      "label": "S7_PEER3_d20_T1K",
+      "expression": "-group_rank(ts_rank(returns, 10), subindustry) + 0.8 * group_rank(ts_rank(operating_income / equity, 126), subindustry) - 0.5 * group_rank(ts_mean((close - low) / (high - low), 3), subindustry)",
+      "settings": {"decay": 20, "universe": "TOP1000"},
+      "priority": 0.94
+    }
+  ]
+}

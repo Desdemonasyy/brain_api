@@ -1,0 +1,89 @@
+{
+  "batch": "newdir_20261130",
+  "hypothesis": "停止在反转+IV+ROE 同族调参。换三条从未使用的驱动做单腿探针：(1) option9 期权持仓/情绪——put-call 未平仓比(pcr_oi)、成交量比(pcr_vol)、合成远期价格(forward_price)、盈亏平衡价差，这是与价格反转、IV/HV、基本面都不同源的头寸数据；(2) news18 新闻情绪——mean_composite_sentiment_score / event_novelty / news_impact_projection，此前只试过新闻首分钟涨跌（失败），情绪与新颖度未试；(3) EUR 市场——把已验证的区间位置与放量反转搬到欧洲，利用市场维度降相关。本批只求单腿/区域独立 Sharpe 与对现有池相关，S>=0.8 且相关<0.4 即值得下一批做复合。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP3000",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "decay": 5,
+    "truncation": 0.01,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "O9_PCR_OI30_LVL",
+      "expression": "-rank(ts_backfill(pcr_oi_30, 5))",
+      "priority": 0.95
+    },
+    {
+      "label": "O9_PCR_OI30_D5",
+      "expression": "-rank(ts_delta(ts_backfill(pcr_oi_30, 5), 5))",
+      "priority": 0.94
+    },
+    {
+      "label": "O9_PCR_VOL30_LVL",
+      "expression": "-rank(ts_backfill(pcr_vol_30, 5))",
+      "priority": 0.92
+    },
+    {
+      "label": "O9_PCR_VOL30_D5",
+      "expression": "-rank(ts_delta(ts_backfill(pcr_vol_30, 5), 5))",
+      "priority": 0.90
+    },
+    {
+      "label": "O9_FWD_CARRY30",
+      "expression": "rank(ts_backfill(forward_price_30, 5) / close - 1)",
+      "priority": 0.93
+    },
+    {
+      "label": "O9_FWD_TERM",
+      "expression": "rank(ts_backfill(forward_price_90, 5) / ts_backfill(forward_price_30, 5) - 1)",
+      "priority": 0.88
+    },
+    {
+      "label": "O9_BE_SPREAD30",
+      "expression": "rank(ts_backfill(call_breakeven_30, 5) / ts_backfill(put_breakeven_30, 5) - 1)",
+      "priority": 0.86
+    },
+    {
+      "label": "O9_PCR_TERM",
+      "expression": "rank(ts_backfill(pcr_oi_30, 5) / ts_backfill(pcr_oi_90, 5))",
+      "priority": 0.84
+    },
+    {
+      "label": "N18_SENT_5",
+      "expression": "rank(ts_mean(ts_backfill(mean_composite_sentiment_score, 5), 5))",
+      "priority": 0.91
+    },
+    {
+      "label": "N18_NOVELTY_5",
+      "expression": "rank(ts_mean(ts_backfill(mean_event_novelty_score, 5), 5))",
+      "priority": 0.85
+    },
+    {
+      "label": "N18_IMPACT_5",
+      "expression": "rank(ts_mean(ts_backfill(mean_news_impact_projection, 5), 5))",
+      "priority": 0.83
+    },
+    {
+      "label": "N18_SENT_REL",
+      "expression": "rank(ts_mean(ts_backfill(mean_composite_sentiment_score, 5), 5) * ts_mean(ts_backfill(mean_entity_relevance_score, 5), 5))",
+      "priority": 0.80
+    },
+    {
+      "label": "EU_RNG3",
+      "expression": "-rank(ts_mean((close - low) / (high - low), 3))",
+      "settings": {"region": "EUR", "universe": "TOP1000", "neutralization": "SUBINDUSTRY", "decay": 15, "truncation": 0.02},
+      "priority": 0.89
+    },
+    {
+      "label": "EU_REV5",
+      "expression": "trade_when(volume > adv20, rank(-ts_rank(returns, 5)), volume < 0)",
+      "settings": {"region": "EUR", "universe": "TOP1000", "neutralization": "MARKET", "decay": 10},
+      "priority": 0.82
+    }
+  ]
+}

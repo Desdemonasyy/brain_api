@@ -1,0 +1,60 @@
+{
+  "batch": "super4_20261130",
+  "hypothesis": "super3 证明单纯换池子/trunc/权重无法越过 S2.2/F2.4。本批改为叠加多个独立低self收益源：LOIV低IV反转(self0.68) + 同业ROE(self0.62) + 同业10日反转GRP_REV10(单腿S2.01/self0.62) + 区间位置(self0.585)，这些腿两两来源不同，叠加应同时抬S与R。另测delay0版本(delay0与delay1池天然低相关，D0_VWAP已验证R14.6可行)。目标 S>=2.2、F>=2.4、self<0.68。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP3000",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "decay": 12,
+    "truncation": 0.01,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "S4_LOIV_ROE_GRPREV",
+      "expression": "if_else(rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) < 0.3, -ts_rank(returns, 5), 0) + 0.8 * group_rank(ts_rank(operating_income / equity, 126), subindustry) - 0.8 * group_rank(ts_rank(returns, 10), subindustry)",
+      "priority": 0.98
+    },
+    {
+      "label": "S4_LOIV_ROE_GRPREV_T1K",
+      "expression": "if_else(rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) < 0.3, -ts_rank(returns, 5), 0) + 0.8 * group_rank(ts_rank(operating_income / equity, 126), subindustry) - 0.8 * group_rank(ts_rank(returns, 10), subindustry)",
+      "settings": {"universe": "TOP1000"},
+      "priority": 0.96
+    },
+    {
+      "label": "S4_LOIV_ROE_RNG",
+      "expression": "if_else(rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) < 0.3, -ts_rank(returns, 5), 0) + 0.8 * group_rank(ts_rank(operating_income / equity, 126), subindustry) - 0.5 * rank(ts_mean((close - low) / (high - low), 3))",
+      "priority": 0.95
+    },
+    {
+      "label": "S4_LOIV_GRPREV_RNG",
+      "expression": "if_else(rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) < 0.3, -ts_rank(returns, 5), 0) + 0.8 * group_rank(ts_rank(operating_income / equity, 126), subindustry) - 0.8 * group_rank(ts_rank(returns, 10), subindustry) - 0.5 * rank(ts_mean((close - low) / (high - low), 3))",
+      "priority": 0.94
+    },
+    {
+      "label": "S4_LOIV_ROE08_D0",
+      "expression": "if_else(rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) < 0.3, -ts_rank(returns, 5), 0) + 0.8 * group_rank(ts_rank(operating_income / equity, 126), subindustry)",
+      "settings": {"delay": 0},
+      "priority": 0.93
+    },
+    {
+      "label": "S4_LOIV_ROE08_D0_T1K",
+      "expression": "if_else(rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) < 0.3, -ts_rank(returns, 5), 0) + 0.8 * group_rank(ts_rank(operating_income / equity, 126), subindustry)",
+      "settings": {"delay": 0, "universe": "TOP1000"},
+      "priority": 0.92
+    },
+    {
+      "label": "S4_LOIV_REV3_ROE",
+      "expression": "if_else(rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) < 0.3, -ts_rank(returns, 3), 0) + 0.8 * group_rank(ts_rank(operating_income / equity, 126), subindustry)",
+      "priority": 0.91
+    },
+    {
+      "label": "S4_GRPREV_ROE",
+      "expression": "-group_rank(ts_rank(returns, 10), subindustry) + 0.8 * group_rank(ts_rank(operating_income / equity, 126), subindustry)",
+      "priority": 0.90
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "batch": "super3_20261130",
+  "hypothesis": "SUPER 推断门槛 S>=2.2 且 F>=2.4。LOIV_ROE(9qGpaK9e) S2.08/F2.05/R13.01%/T13.45%/self0.682 是唯一低self骨架。F=S*sqrt(R/T)，需 R/T 比提升约40%：(1)窄池子 TOP200/TOP500 历史 R 可达20%+(champion TOP200 R23%)，且与 TOP3000 的 LL8Ga5P6 重叠度可能下降；(2)trunc 0.03 集中持仓抬 R、0.005 分散压 T；(3)ROE 权重0.8 已验证优于0.5；(4)社媒情绪 snt_social_value 单腿S0.67 作小权重第三腿。目标 S>=2.2、F>=2.4、self<0.68。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP3000",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "decay": 12,
+    "truncation": 0.01,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "SUP_LOIV_ROE08_T200",
+      "expression": "if_else(rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) < 0.3, -ts_rank(returns, 5), 0) + 0.8 * group_rank(ts_rank(operating_income / equity, 126), subindustry)",
+      "settings": {"universe": "TOP200"},
+      "priority": 0.98
+    },
+    {
+      "label": "SUP_LOIV_ROE08_T500",
+      "expression": "if_else(rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) < 0.3, -ts_rank(returns, 5), 0) + 0.8 * group_rank(ts_rank(operating_income / equity, 126), subindustry)",
+      "settings": {"universe": "TOP500"},
+      "priority": 0.97
+    },
+    {
+      "label": "SUP_LOIV_ROE08_T1K",
+      "expression": "if_else(rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) < 0.3, -ts_rank(returns, 5), 0) + 0.8 * group_rank(ts_rank(operating_income / equity, 126), subindustry)",
+      "settings": {"universe": "TOP1000"},
+      "priority": 0.96
+    },
+    {
+      "label": "SUP_LOIV_ROE08_T3K",
+      "expression": "if_else(rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) < 0.3, -ts_rank(returns, 5), 0) + 0.8 * group_rank(ts_rank(operating_income / equity, 126), subindustry)",
+      "priority": 0.95
+    },
+    {
+      "label": "SUP_LOIV_ROE08_tr003",
+      "expression": "if_else(rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) < 0.3, -ts_rank(returns, 5), 0) + 0.8 * group_rank(ts_rank(operating_income / equity, 126), subindustry)",
+      "settings": {"truncation": 0.03},
+      "priority": 0.94
+    },
+    {
+      "label": "SUP_LOIV_ROE08_tr0005",
+      "expression": "if_else(rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) < 0.3, -ts_rank(returns, 5), 0) + 0.8 * group_rank(ts_rank(operating_income / equity, 126), subindustry)",
+      "settings": {"truncation": 0.005},
+      "priority": 0.93
+    },
+    {
+      "label": "SUP_LOIV_ROE08_SNT",
+      "expression": "if_else(rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) < 0.3, -ts_rank(returns, 5), 0) + 0.8 * group_rank(ts_rank(operating_income / equity, 126), subindustry) + 0.5 * rank(ts_backfill(snt_social_value, 20))",
+      "priority": 0.92
+    },
+    {
+      "label": "SUP_LOIV_ROE08_SNT_T1K",
+      "expression": "if_else(rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) < 0.3, -ts_rank(returns, 5), 0) + 0.8 * group_rank(ts_rank(operating_income / equity, 126), subindustry) + 0.5 * rank(ts_backfill(snt_social_value, 20))",
+      "settings": {"universe": "TOP1000"},
+      "priority": 0.91
+    },
+    {
+      "label": "SUP_LOIV2_ROE08",
+      "expression": "if_else(rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) < 0.2, -ts_rank(returns, 5), 0) + 0.8 * group_rank(ts_rank(operating_income / equity, 126), subindustry)",
+      "priority": 0.90
+    },
+    {
+      "label": "SUP_LOIV_ROE12",
+      "expression": "if_else(rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) < 0.3, -ts_rank(returns, 5), 0) + 1.2 * group_rank(ts_rank(operating_income / equity, 126), subindustry)",
+      "priority": 0.89
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "batch": "buzzprobe_20261130",
+  "hypothesis": "GOOD 及以上全部集中在反转+IV+ROE 一族（互相关 0.73~0.86），无法同时提交两条。等级公式 F=Sharpe*sqrt(Returns/max(Turnover,0.125)) 显示 A 族的问题不是 Sharpe 而是 Returns 只有 10%（冠军 23%）。冠军的 R 主要来自 scl12_buzz 社媒腿。本批 4 条探针：在 A_w25/A_w50_MKT 结构上加 0.3/0.5 权重 buzz，看能否把 R 抬到 14~18%、F 到 2.0（EXCELLENT），同时与已提交 legJOM22（buzz 结构）日相关 <0.7。若 self>0.7 即放弃该方向。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP3000",
+    "delay": 1,
+    "neutralization": "INDUSTRY",
+    "decay": 5,
+    "truncation": 0.01,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "BP_A_buzz03",
+      "expression": "trade_when(volume > 1.2 * adv20, rank(-ts_rank(returns, 10)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.3 * rank(ts_rank(operating_income / equity, 126)) - 0.25 * rank(ts_backfill(analyst_revision_rank_derivative, 5)) + 0.3 * rank(ts_backfill(scl12_buzz, 60)), volume < 0)",
+      "priority": 0.96
+    },
+    {
+      "label": "BP_A_buzz05",
+      "expression": "trade_when(volume > 1.2 * adv20, rank(-ts_rank(returns, 10)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.3 * rank(ts_rank(operating_income / equity, 126)) - 0.25 * rank(ts_backfill(analyst_revision_rank_derivative, 5)) + 0.5 * rank(ts_backfill(scl12_buzz, 60)), volume < 0)",
+      "priority": 0.94
+    },
+    {
+      "label": "BP_A_buzz05_MKT",
+      "expression": "trade_when(volume > 1.2 * adv20, rank(-ts_rank(returns, 10)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.3 * rank(ts_rank(operating_income / equity, 126)) - 0.25 * rank(ts_backfill(analyst_revision_rank_derivative, 5)) + 0.5 * rank(ts_backfill(scl12_buzz, 60)), volume < 0)",
+      "settings": {"neutralization": "MARKET"},
+      "priority": 0.92
+    },
+    {
+      "label": "BP_A_buzz05_d10",
+      "expression": "trade_when(volume > 1.2 * adv20, rank(-ts_rank(returns, 10)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.3 * rank(ts_rank(operating_income / equity, 126)) - 0.25 * rank(ts_backfill(analyst_revision_rank_derivative, 5)) + 0.5 * rank(ts_backfill(scl12_buzz, 60)), volume < 0)",
+      "settings": {"decay": 10},
+      "priority": 0.90
+    }
+  ]
+}

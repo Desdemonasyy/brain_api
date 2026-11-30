@@ -1,0 +1,50 @@
+{
+  "batch": "newdir4_20261130",
+  "hypothesis": "上一批复合 self 0.74~0.85 全部超线，定位到 EP_Z252(0.826) 与区间位置(0.832) 与已提交池重叠。本批只用已验证安全的构造腿：group_rank(ROE,126) self0.622、-group_rank(ts_rank(returns,10)) self0.574、group_neutralize(-ts_rank(returns,5)) self0.530。目标：(1) 同业 ROE 底仓 + 同业 10 日反转 提收益；(2) 放量门控版错开持仓时点、降换手；(3) INDUSTRY/TOP1000 变体改变暴露结构；(4) 少量 news 后漂移腿(S0.77)做正交补充。判定 self<0.65 且 F>=1.5。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP3000",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "decay": 10,
+    "truncation": 0.02,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "CX2_REV_ROE",
+      "expression": "group_rank(ts_rank(operating_income / equity, 126), subindustry) - group_rank(ts_rank(returns, 10), subindustry)",
+      "priority": 0.95
+    },
+    {
+      "label": "CX2_REV_ROE_GATE",
+      "expression": "trade_when(volume > adv20, group_rank(ts_rank(operating_income / equity, 126), subindustry) - group_rank(ts_rank(returns, 10), subindustry), volume < 0)",
+      "settings": {"decay": 5},
+      "priority": 0.94
+    },
+    {
+      "label": "CX2_NEUT5_ROE",
+      "expression": "group_rank(ts_rank(operating_income / equity, 126), subindustry) + group_neutralize(-ts_rank(returns, 5), subindustry)",
+      "priority": 0.92
+    },
+    {
+      "label": "CX2_REV_ROE_IND",
+      "expression": "group_rank(ts_rank(operating_income / equity, 126), industry) - group_rank(ts_rank(returns, 10), industry)",
+      "settings": {"neutralization": "INDUSTRY"},
+      "priority": 0.90
+    },
+    {
+      "label": "CX2_REV_ROE_T1K",
+      "expression": "group_rank(ts_rank(operating_income / equity, 126), subindustry) - group_rank(ts_rank(returns, 10), subindustry)",
+      "settings": {"universe": "TOP1000"},
+      "priority": 0.88
+    },
+    {
+      "label": "CX2_REV_ROE_ND",
+      "expression": "group_rank(ts_rank(operating_income / equity, 126), subindustry) - group_rank(ts_rank(returns, 10), subindustry) + 0.3 * rank(ts_backfill(news_post_vwap / news_ton_last - 1, 20))",
+      "priority": 0.86
+    }
+  ]
+}

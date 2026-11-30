@@ -1,0 +1,52 @@
+{
+  "batch": "newdir5_20261130",
+  "hypothesis": "已确认 CX2_REV_ROE_ND 等级 GOOD(S2.62/F1.68/T21.3%/R8.7%/self0.571)。F=S*sqrt(R/T)，要达 EXCELLENT(F>=2.01) 需 R~12.5% 或 T~15%。两条正交路径：(A) 提高 decay 到 15/20 压换手；(B) 加 0.2~0.3 权重的 IV/HV 腿抬 R（权重低以守住 self<0.65）；(C) 提高 trunc 到 3~4% 集中持仓抬 R。全部在同一新构造族内做最后收口，不再扩展新方向。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP3000",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "decay": 12,
+    "truncation": 0.02,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "ND_d15",
+      "expression": "group_rank(ts_rank(operating_income / equity, 126), subindustry) - group_rank(ts_rank(returns, 10), subindustry) + 0.3 * rank(ts_backfill(news_post_vwap / news_ton_last - 1, 20))",
+      "settings": {"decay": 15},
+      "priority": 0.95
+    },
+    {
+      "label": "ND_d20",
+      "expression": "group_rank(ts_rank(operating_income / equity, 126), subindustry) - group_rank(ts_rank(returns, 10), subindustry) + 0.3 * rank(ts_backfill(news_post_vwap / news_ton_last - 1, 20))",
+      "settings": {"decay": 20},
+      "priority": 0.93
+    },
+    {
+      "label": "ND_IV02",
+      "expression": "group_rank(ts_rank(operating_income / equity, 126), subindustry) - group_rank(ts_rank(returns, 10), subindustry) + 0.3 * rank(ts_backfill(news_post_vwap / news_ton_last - 1, 20)) + 0.2 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20))",
+      "priority": 0.94
+    },
+    {
+      "label": "ND_d15_IV02",
+      "expression": "group_rank(ts_rank(operating_income / equity, 126), subindustry) - group_rank(ts_rank(returns, 10), subindustry) + 0.3 * rank(ts_backfill(news_post_vwap / news_ton_last - 1, 20)) + 0.2 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20))",
+      "settings": {"decay": 15},
+      "priority": 0.92
+    },
+    {
+      "label": "ND_tr04",
+      "expression": "group_rank(ts_rank(operating_income / equity, 126), subindustry) - group_rank(ts_rank(returns, 10), subindustry) + 0.3 * rank(ts_backfill(news_post_vwap / news_ton_last - 1, 20))",
+      "settings": {"truncation": 0.04},
+      "priority": 0.89
+    },
+    {
+      "label": "ND_d15_tr03",
+      "expression": "group_rank(ts_rank(operating_income / equity, 126), subindustry) - group_rank(ts_rank(returns, 10), subindustry) + 0.3 * rank(ts_backfill(news_post_vwap / news_ton_last - 1, 20))",
+      "settings": {"decay": 15, "truncation": 0.03},
+      "priority": 0.90
+    }
+  ]
+}

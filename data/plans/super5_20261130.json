@@ -1,0 +1,48 @@
+{
+  "batch": "super5_20261130",
+  "hypothesis": "S4_LOIV_ROE_RNG 达 SPECTACULAR(S2.55/F2.53) 但 self 约0.81，因为全局rank的区间位置腿与已提交 VkM26n7A 同源。把区间位置改为 group_rank(...,subindustry) 同业相对构造，切断与 VkM26n7A 的重叠；S4_GRPREV_ROE self 仅0.549 证明同业化能有效降相关。另测降低区间腿权重(0.3)与全同业三腿组合。目标 F>=2.5 且 self<0.68。今日配额已满，成果供 12-01 提交。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP3000",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "decay": 12,
+    "truncation": 0.01,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "S5_LOIV_ROE_GRPRNG",
+      "expression": "if_else(rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) < 0.3, -ts_rank(returns, 5), 0) + 0.8 * group_rank(ts_rank(operating_income / equity, 126), subindustry) - 0.5 * group_rank(ts_mean((close - low) / (high - low), 3), subindustry)",
+      "priority": 0.99
+    },
+    {
+      "label": "S5_LOIV_ROE_GRPRNG08",
+      "expression": "if_else(rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) < 0.3, -ts_rank(returns, 5), 0) + 0.8 * group_rank(ts_rank(operating_income / equity, 126), subindustry) - 0.8 * group_rank(ts_mean((close - low) / (high - low), 3), subindustry)",
+      "priority": 0.97
+    },
+    {
+      "label": "S5_LOIV_ROE_GRPRNG_T1K",
+      "expression": "if_else(rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) < 0.3, -ts_rank(returns, 5), 0) + 0.8 * group_rank(ts_rank(operating_income / equity, 126), subindustry) - 0.5 * group_rank(ts_mean((close - low) / (high - low), 3), subindustry)",
+      "settings": {"universe": "TOP1000"},
+      "priority": 0.96
+    },
+    {
+      "label": "S5_GRPREV_ROE_GRPRNG",
+      "expression": "-group_rank(ts_rank(returns, 10), subindustry) + 0.8 * group_rank(ts_rank(operating_income / equity, 126), subindustry) - 0.5 * group_rank(ts_mean((close - low) / (high - low), 3), subindustry)",
+      "priority": 0.95
+    },
+    {
+      "label": "S5_LOIV_ROE_RNG03",
+      "expression": "if_else(rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) < 0.3, -ts_rank(returns, 5), 0) + 0.8 * group_rank(ts_rank(operating_income / equity, 126), subindustry) - 0.3 * rank(ts_mean((close - low) / (high - low), 3))",
+      "priority": 0.94
+    },
+    {
+      "label": "S5_LOIV_GRPREV_GRPRNG",
+      "expression": "if_else(rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) < 0.3, -ts_rank(returns, 5), 0) + 0.8 * group_rank(ts_rank(operating_income / equity, 126), subindustry) - 0.8 * group_rank(ts_rank(returns, 10), subindustry) - 0.5 * group_rank(ts_mean((close - low) / (high - low), 3), subindustry)",
+      "priority": 0.93
+    }
+  ]
+}

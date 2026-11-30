@@ -1,0 +1,40 @@
+{
+  "batch": "super8_20261130",
+  "hypothesis": "S7_PEER3 decay 扫描：d12 F1.94 -> d20 F2.17 -> d30 F2.35，S 稳定 2.83~2.89，self 约0.64。F 随 decay 近似线性上升（每10 decay +0.2），外推 d45~50 可达 F2.5(SPECTACULAR) 而 self 仍保持低位。本批测 d40/d50/d60 及 d50+TOP1000，目标 S>=2.6、F>=2.5、self<0.68。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP3000",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "decay": 40,
+    "truncation": 0.01,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "S8_PEER3_d40",
+      "expression": "-group_rank(ts_rank(returns, 10), subindustry) + 0.8 * group_rank(ts_rank(operating_income / equity, 126), subindustry) - 0.5 * group_rank(ts_mean((close - low) / (high - low), 3), subindustry)",
+      "priority": 0.99
+    },
+    {
+      "label": "S8_PEER3_d50",
+      "expression": "-group_rank(ts_rank(returns, 10), subindustry) + 0.8 * group_rank(ts_rank(operating_income / equity, 126), subindustry) - 0.5 * group_rank(ts_mean((close - low) / (high - low), 3), subindustry)",
+      "settings": {"decay": 50},
+      "priority": 0.98
+    },
+    {
+      "label": "S8_PEER3_d60",
+      "expression": "-group_rank(ts_rank(returns, 10), subindustry) + 0.8 * group_rank(ts_rank(operating_income / equity, 126), subindustry) - 0.5 * group_rank(ts_mean((close - low) / (high - low), 3), subindustry)",
+      "settings": {"decay": 60},
+      "priority": 0.97
+    },
+    {
+      "label": "S8_PEER3_d45",
+      "expression": "-group_rank(ts_rank(returns, 10), subindustry) + 0.8 * group_rank(ts_rank(operating_income / equity, 126), subindustry) - 0.5 * group_rank(ts_mean((close - low) / (high - low), 3), subindustry)",
+      "settings": {"decay": 45},
+      "priority": 0.96
+    }
+  ]
+}

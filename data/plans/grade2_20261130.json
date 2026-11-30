@@ -1,0 +1,64 @@
+{
+  "batch": "grade2_20261130",
+  "hypothesis": "等级规则=min(S桶,F桶)：S>=1.94 且 F>=2.01 才是 EXCELLENT。A_w50_MKT 目前 S1.89/F1.60/self0.640(GOOD)，差 S0.05、F0.41；GR_A_w25_d12 S1.91/F1.50。本批两个方向：(1) 对 A_w50_MKT 压换手抬 F：decay15/20、放量门 2 倍、trunc0.05；(2) 用 h5 反转+IV+ROE+对冲做一个与 h10 版不同的载体，尝试 S2.0/F1.6 以上，同时保持 self<0.7。目标 S>=1.94 且 F>=2.01 进 EXCELLENT；退而求其次拿到两条互相关<0.7 的 GOOD。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP3000",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "decay": 5,
+    "truncation": 0.01,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "G2_A_MKT_d15",
+      "expression": "trade_when(volume > 1.2 * adv20, rank(-ts_rank(returns, 10)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.3 * rank(ts_rank(operating_income / equity, 126)) - 0.5 * rank(ts_backfill(analyst_revision_rank_derivative, 5)), volume < 0)",
+      "settings": {"decay": 15},
+      "priority": 0.95
+    },
+    {
+      "label": "G2_A_MKT_d20",
+      "expression": "trade_when(volume > 1.2 * adv20, rank(-ts_rank(returns, 10)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.3 * rank(ts_rank(operating_income / equity, 126)) - 0.5 * rank(ts_backfill(analyst_revision_rank_derivative, 5)), volume < 0)",
+      "settings": {"decay": 20},
+      "priority": 0.93
+    },
+    {
+      "label": "G2_A_MKT_vol2",
+      "expression": "trade_when(volume > 2 * adv20, rank(-ts_rank(returns, 10)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.3 * rank(ts_rank(operating_income / equity, 126)) - 0.5 * rank(ts_backfill(analyst_revision_rank_derivative, 5)), volume < 0)",
+      "priority": 0.91
+    },
+    {
+      "label": "G2_A_MKT_vol2_d15",
+      "expression": "trade_when(volume > 2 * adv20, rank(-ts_rank(returns, 10)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.3 * rank(ts_rank(operating_income / equity, 126)) - 0.5 * rank(ts_backfill(analyst_revision_rank_derivative, 5)), volume < 0)",
+      "settings": {"decay": 15},
+      "priority": 0.89
+    },
+    {
+      "label": "G2_A_MKT_tr05_d15",
+      "expression": "trade_when(volume > 1.2 * adv20, rank(-ts_rank(returns, 10)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.3 * rank(ts_rank(operating_income / equity, 126)) - 0.5 * rank(ts_backfill(analyst_revision_rank_derivative, 5)), volume < 0)",
+      "settings": {"decay": 15, "truncation": 0.05},
+      "priority": 0.87
+    },
+    {
+      "label": "G2_A_h5_IV_w50",
+      "expression": "trade_when(volume > 1.2 * adv20, rank(-ts_rank(returns, 5)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126)) - 0.5 * rank(ts_backfill(analyst_revision_rank_derivative, 5)), volume < 0)",
+      "settings": {"neutralization": "INDUSTRY", "decay": 10},
+      "priority": 0.92
+    },
+    {
+      "label": "G2_A_h5_IV_w50_T200",
+      "expression": "trade_when(volume > 1.2 * adv20, rank(-ts_rank(returns, 5)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126)) - 0.5 * rank(ts_backfill(analyst_revision_rank_derivative, 5)), volume < 0)",
+      "settings": {"universe": "TOP200", "neutralization": "INDUSTRY", "decay": 10},
+      "priority": 0.88
+    },
+    {
+      "label": "G2_A_h5_IV_w75_MKT",
+      "expression": "trade_when(volume > 1.2 * adv20, rank(-ts_rank(returns, 5)) + 0.5 * rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) + 0.5 * rank(ts_rank(operating_income / equity, 126)) - 0.75 * rank(ts_backfill(analyst_revision_rank_derivative, 5)), volume < 0)",
+      "settings": {"neutralization": "MARKET", "decay": 10},
+      "priority": 0.86
+    }
+  ]
+}

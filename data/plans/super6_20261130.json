@@ -1,0 +1,50 @@
+{
+  "batch": "super6_20261130",
+  "hypothesis": "super5 同业化区间腿把S推到2.69但F仍2.40，且未解决与LOIV_ROE(0.868)的主体相关。本批把低IV反转腿也同业化：if_else(低IV, -group_rank(ts_rank(returns,5),subindustry),0)，使三条腿全部为同业相对构造。参照纯同业组合 S4_GRPREV_ROE self0.549 / S5_GRPREV_ROE_GRPRNG S2.89，预期self降到0.6附近；用decay 8/20与TOP1000调R/T比，目标 F>=2.5 且 self<0.68。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP3000",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "decay": 12,
+    "truncation": 0.01,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "S6_ALLPEER",
+      "expression": "if_else(rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) < 0.3, -group_rank(ts_rank(returns, 5), subindustry), 0) + 0.8 * group_rank(ts_rank(operating_income / equity, 126), subindustry) - 0.5 * group_rank(ts_mean((close - low) / (high - low), 3), subindustry)",
+      "priority": 0.99
+    },
+    {
+      "label": "S6_ALLPEER_d20",
+      "expression": "if_else(rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) < 0.3, -group_rank(ts_rank(returns, 5), subindustry), 0) + 0.8 * group_rank(ts_rank(operating_income / equity, 126), subindustry) - 0.5 * group_rank(ts_mean((close - low) / (high - low), 3), subindustry)",
+      "settings": {"decay": 20},
+      "priority": 0.97
+    },
+    {
+      "label": "S6_ALLPEER_d8",
+      "expression": "if_else(rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) < 0.3, -group_rank(ts_rank(returns, 5), subindustry), 0) + 0.8 * group_rank(ts_rank(operating_income / equity, 126), subindustry) - 0.5 * group_rank(ts_mean((close - low) / (high - low), 3), subindustry)",
+      "settings": {"decay": 8},
+      "priority": 0.96
+    },
+    {
+      "label": "S6_ALLPEER_GRPREV",
+      "expression": "if_else(rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) < 0.3, -group_rank(ts_rank(returns, 5), subindustry), 0) + 0.8 * group_rank(ts_rank(operating_income / equity, 126), subindustry) - 0.5 * group_rank(ts_mean((close - low) / (high - low), 3), subindustry) - 0.8 * group_rank(ts_rank(returns, 10), subindustry)",
+      "priority": 0.98
+    },
+    {
+      "label": "S6_ALLPEER_T1K",
+      "expression": "if_else(rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) < 0.3, -group_rank(ts_rank(returns, 5), subindustry), 0) + 0.8 * group_rank(ts_rank(operating_income / equity, 126), subindustry) - 0.5 * group_rank(ts_mean((close - low) / (high - low), 3), subindustry)",
+      "settings": {"universe": "TOP1000"},
+      "priority": 0.95
+    },
+    {
+      "label": "S6_ALLPEER_RNG08",
+      "expression": "if_else(rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20)) < 0.3, -group_rank(ts_rank(returns, 5), subindustry), 0) + 0.8 * group_rank(ts_rank(operating_income / equity, 126), subindustry) - 0.8 * group_rank(ts_mean((close - low) / (high - low), 3), subindustry)",
+      "priority": 0.94
+    }
+  ]
+}
