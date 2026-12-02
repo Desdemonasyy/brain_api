@@ -1,0 +1,57 @@
+{
+  "batch": "optprobe2_20261201",
+  "hypothesis": "optprobe 结论：IV skew_20 S=0.75 / self max 0.539（真正独立信号轴，历史零使用字段）；IV call term spread 全部负 S，理论上反转符号（-rank）应转正；HV spread S=0.54。本轮：(1) 反转 IV call spread 符号（验证正方向）；(2) 多期限 skew（60/120/180/270/360）；(3) IV skew group_rank 版本（subindustry 内相对偏度）；(4) skew × ROE_delta 低 self 交叉复合（skew self 0.54 + ROE_delta self 0.50，二者 PnL 相关？）。skew 腿先冲 S>=1.25，复合冲 G3 通过。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP3000",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "decay": 12,
+    "truncation": 0.01,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "OS_IVCALL_SPREAD_REV10_360",
+      "expression": "-rank(implied_volatility_call_10 - implied_volatility_call_360)",
+      "priority": 0.99
+    },
+    {
+      "label": "OS_IVCALL_SPREAD_REV10_120",
+      "expression": "-rank(implied_volatility_call_10 - implied_volatility_call_120)",
+      "priority": 0.98
+    },
+    {
+      "label": "OS_IV_SKEW_60",
+      "expression": "rank(implied_volatility_mean_skew_60)",
+      "priority": 0.97
+    },
+    {
+      "label": "OS_IV_SKEW_120",
+      "expression": "rank(implied_volatility_mean_skew_120)",
+      "priority": 0.96
+    },
+    {
+      "label": "OS_IV_SKEW_270",
+      "expression": "rank(implied_volatility_mean_skew_270)",
+      "priority": 0.95
+    },
+    {
+      "label": "OS_IV_SKEW_SUBIND20",
+      "expression": "group_rank(implied_volatility_mean_skew_20, subindustry)",
+      "priority": 0.94
+    },
+    {
+      "label": "C_SKEW20_ROE63",
+      "expression": "rank(implied_volatility_mean_skew_20) + rank(ts_delta(operating_income / equity, 63))",
+      "priority": 0.93
+    },
+    {
+      "label": "C_SKEW20_ROE63_GROUP",
+      "expression": "group_rank(implied_volatility_mean_skew_20, subindustry) + group_rank(ts_delta(operating_income / equity, 63), subindustry)",
+      "priority": 0.92
+    }
+  ]
+}

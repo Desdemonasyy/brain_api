@@ -1,0 +1,67 @@
+{
+  "batch": "probe_20261201",
+  "hypothesis": "数据集已穷尽(14个全扫)，转向未试过的构造维度：(1)基本面变化率——ROE/营业利润率/营收的 ts_delta，与现有 ts_rank 水平腿正交；(2)IV/HV 的时序分位(ts_rank252)与5日变化，替代截面rank；(3)K线实体(close-open)/(high-low)反转，与区间位置(close-low)/(high-low)不同；(4)量价相关 ts_corr、距60日高点天数 ts_arg_max、低波加权反转、成交量稳定性。单腿 S>=0.8 即与 PEER3(self0.597) 复合。全部 TOP3000/MARKET/d12/trunc0.01。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP3000",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "decay": 12,
+    "truncation": 0.01,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "N_ROE_DELTA63",
+      "expression": "rank(ts_delta(operating_income / equity, 63))",
+      "priority": 0.96
+    },
+    {
+      "label": "N_MARGIN_DELTA126",
+      "expression": "rank(ts_delta(operating_income / sales, 126))",
+      "priority": 0.95
+    },
+    {
+      "label": "N_SALES_GROWTH252",
+      "expression": "rank(ts_delta(sales, 252) / (ts_delay(sales, 252) + 0.01))",
+      "priority": 0.94
+    },
+    {
+      "label": "N_IVR_DELTA5",
+      "expression": "rank(ts_delta(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20), 5))",
+      "priority": 0.93
+    },
+    {
+      "label": "N_IVR_TSRANK252",
+      "expression": "rank(ts_rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20), 252))",
+      "priority": 0.92
+    },
+    {
+      "label": "N_DAYS_FROM_HIGH60",
+      "expression": "rank(ts_arg_max(close, 60))",
+      "priority": 0.91
+    },
+    {
+      "label": "N_LOWVOL_REV",
+      "expression": "-rank(ts_rank(returns, 5)) * rank(1 / (ts_std_dev(returns, 20) + 0.001))",
+      "priority": 0.90
+    },
+    {
+      "label": "N_BODY_REV3",
+      "expression": "-rank(ts_mean((close - open) / (high - low + 0.0001), 3))",
+      "priority": 0.89
+    },
+    {
+      "label": "N_VOLPRICE_CORR10",
+      "expression": "-rank(ts_corr(rank(close), rank(volume), 10))",
+      "priority": 0.88
+    },
+    {
+      "label": "N_VOLUME_STAB",
+      "expression": "rank(1 / (ts_std_dev(volume / adv20, 20) + 0.01))",
+      "priority": 0.87
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "batch": "optprobe4_20261201",
+  "hypothesis": "optprobe3 突破：skew_270 + ROE63 + IVHV 三腿 d30 过 G3(S=1.52/F=1.27/self max 0.62)，唯一问题是 G2 CONCENTRATED_WEIGHT FAIL。long/short 各 1200+ 正常，应该是个别股票信号极端。试 truncation 0.02 解决；同时加一组 winsorize 保护。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP3000",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "T_SKEW270_ROE63_IVHV_d30_tr002",
+      "expression": "rank(implied_volatility_mean_skew_270) + rank(ts_delta(operating_income / equity, 63)) + rank(ts_rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20), 252))",
+      "priority": 0.99,
+      "settings": {"decay": 30, "truncation": 0.02}
+    },
+    {
+      "label": "T_SKEW270_ROE63_IVHV_d30_tr003",
+      "expression": "rank(implied_volatility_mean_skew_270) + rank(ts_delta(operating_income / equity, 63)) + rank(ts_rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20), 252))",
+      "priority": 0.98,
+      "settings": {"decay": 30, "truncation": 0.03}
+    },
+    {
+      "label": "T_SKEW270_ROE63_IVHV_d20_tr002",
+      "expression": "rank(implied_volatility_mean_skew_270) + rank(ts_delta(operating_income / equity, 63)) + rank(ts_rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20), 252))",
+      "priority": 0.97,
+      "settings": {"decay": 20, "truncation": 0.02}
+    }
+  ]
+}

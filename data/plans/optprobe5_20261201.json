@@ -1,0 +1,43 @@
+{
+  "batch": "optprobe5_20261201",
+  "hypothesis": "KPVrmvgl 证明 rel_num_all（竞争密集度）是独立优质轴：self 0.567，与 WjYeAZaN PnL 相关仅 0.34，与 rK028l2E 负相关 -0.10。把 rel_num 作为分散腿融入 WjYeAZaN 五腿 group_rank 骨架（S2.47/self0.637），预期：S 提升或 self 降至 0.6 以下，产出比 WjYeAZaN 更优的 EXCELLENT 候选。测不同 rel_num 权重与 rank/group_rank 形式。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP3000",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "truncation": 0.01,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY",
+    "decay": 30
+  },
+  "items": [
+    {
+      "label": "GRP6_RN_w5",
+      "expression": "group_rank(ts_backfill(implied_volatility_mean_skew_270, 60), subindustry) + group_rank(ts_delta(operating_income / equity, 63), subindustry) + group_rank(ts_rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20), 252), subindustry) - group_rank(ts_rank(returns, 5), subindustry) - group_rank(ts_mean((close - low) / (high - low + 0.0001), 3), subindustry) + 0.5 * rank(rel_num_all)",
+      "priority": 0.99
+    },
+    {
+      "label": "GRP6_RN_w3",
+      "expression": "group_rank(ts_backfill(implied_volatility_mean_skew_270, 60), subindustry) + group_rank(ts_delta(operating_income / equity, 63), subindustry) + group_rank(ts_rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20), 252), subindustry) - group_rank(ts_rank(returns, 5), subindustry) - group_rank(ts_mean((close - low) / (high - low + 0.0001), 3), subindustry) + 0.3 * rank(rel_num_all)",
+      "priority": 0.98
+    },
+    {
+      "label": "GRP6_RN_w8",
+      "expression": "group_rank(ts_backfill(implied_volatility_mean_skew_270, 60), subindustry) + group_rank(ts_delta(operating_income / equity, 63), subindustry) + group_rank(ts_rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20), 252), subindustry) - group_rank(ts_rank(returns, 5), subindustry) - group_rank(ts_mean((close - low) / (high - low + 0.0001), 3), subindustry) + 0.8 * rank(rel_num_all)",
+      "priority": 0.97
+    },
+    {
+      "label": "GRP6_RNGRP_w5",
+      "expression": "group_rank(ts_backfill(implied_volatility_mean_skew_270, 60), subindustry) + group_rank(ts_delta(operating_income / equity, 63), subindustry) + group_rank(ts_rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20), 252), subindustry) - group_rank(ts_rank(returns, 5), subindustry) - group_rank(ts_mean((close - low) / (high - low + 0.0001), 3), subindustry) + 0.5 * group_rank(rel_num_all, subindustry)",
+      "priority": 0.96
+    },
+    {
+      "label": "GRP6_RN_w5_d20",
+      "expression": "group_rank(ts_backfill(implied_volatility_mean_skew_270, 60), subindustry) + group_rank(ts_delta(operating_income / equity, 63), subindustry) + group_rank(ts_rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20), 252), subindustry) - group_rank(ts_rank(returns, 5), subindustry) - group_rank(ts_mean((close - low) / (high - low + 0.0001), 3), subindustry) + 0.5 * rank(rel_num_all)",
+      "priority": 0.95,
+      "settings": {"decay": 20}
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "batch": "optprobe3_20261201",
+  "hypothesis": "optprobe2 结论：skew_270 S=0.86/self0.506；skew20×ROE63 复合 S=1.16/self0.630/F=0.75。F 低是因为 decay=12 下 T=20.9%，F≈S×√(R/T)=1.16×√(0.088/0.209)=0.75。本轮：(1) 换 skew_270 更强腿 × ROE63；(2) decay 扫描 20/25/30 降 T 提 F；(3) skew_270 × IV_HV_ratio(旧 IVHV_ratio self0.479，叠加更独立)；(4) skew_270 + ROE63 + IVHV 三腿。self 全部<0.65，提 S 到 1.25 同时降 T 到 12.5% 即可 F≈1.0。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP3000",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "truncation": 0.01,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "C_SKEW270_ROE63_d20",
+      "expression": "rank(implied_volatility_mean_skew_270) + rank(ts_delta(operating_income / equity, 63))",
+      "priority": 0.99,
+      "settings": {"decay": 20}
+    },
+    {
+      "label": "C_SKEW270_ROE63_d25",
+      "expression": "rank(implied_volatility_mean_skew_270) + rank(ts_delta(operating_income / equity, 63))",
+      "priority": 0.98,
+      "settings": {"decay": 25}
+    },
+    {
+      "label": "C_SKEW270_ROE63_d30",
+      "expression": "rank(implied_volatility_mean_skew_270) + rank(ts_delta(operating_income / equity, 63))",
+      "priority": 0.97,
+      "settings": {"decay": 30}
+    },
+    {
+      "label": "C_SKEW270_IVHV_d20",
+      "expression": "rank(implied_volatility_mean_skew_270) + rank(ts_rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20), 252))",
+      "priority": 0.96,
+      "settings": {"decay": 20}
+    },
+    {
+      "label": "C_SKEW270_IVHV_d30",
+      "expression": "rank(implied_volatility_mean_skew_270) + rank(ts_rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20), 252))",
+      "priority": 0.95,
+      "settings": {"decay": 30}
+    },
+    {
+      "label": "T_SKEW270_ROE63_IVHV_d20",
+      "expression": "rank(implied_volatility_mean_skew_270) + rank(ts_delta(operating_income / equity, 63)) + rank(ts_rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20), 252))",
+      "priority": 0.94,
+      "settings": {"decay": 20}
+    },
+    {
+      "label": "T_SKEW270_ROE63_IVHV_d30",
+      "expression": "rank(implied_volatility_mean_skew_270) + rank(ts_delta(operating_income / equity, 63)) + rank(ts_rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20), 252))",
+      "priority": 0.93,
+      "settings": {"decay": 30}
+    }
+  ]
+}

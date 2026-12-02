@@ -1,0 +1,47 @@
+{
+  "batch": "prprobe_20261201",
+  "hypothesis": "breakeven(S0.43)、model16反转(S0.83/self0.69)、forward_price 均未找到强独立轴。本轮测最后一个零使用方向：pv13 供应链/竞争网络中心性——pv13_com_page_rank(cov0.91，竞争对手网络PageRank)、rel_num_all(cov0.99，产品重叠公司数=竞争密集度)。网络中心性高的公司可能是行业龙头/有定价权。cov<1.0 的都加 ts_backfill 防 CONCENTRATED_WEIGHT。单腿 S>=0.8 再查 self 与复合。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP3000",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "decay": 12,
+    "truncation": 0.01,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "PR_COMP_CENTRAL",
+      "expression": "rank(ts_backfill(pv13_com_page_rank, 60))",
+      "priority": 0.99
+    },
+    {
+      "label": "PR_COMP_REV",
+      "expression": "-rank(ts_backfill(pv13_com_page_rank, 60))",
+      "priority": 0.98
+    },
+    {
+      "label": "PR_COMP_GRP",
+      "expression": "group_rank(ts_backfill(pv13_com_page_rank, 60), subindustry)",
+      "priority": 0.97
+    },
+    {
+      "label": "PR_COMP_DELTA",
+      "expression": "rank(ts_delta(ts_backfill(pv13_com_page_rank, 60), 20))",
+      "priority": 0.96
+    },
+    {
+      "label": "PR_CUST_CENTRAL",
+      "expression": "rank(ts_backfill(pv13_ustomergraphrank_page_rank, 60))",
+      "priority": 0.95
+    },
+    {
+      "label": "PR_RELNUM",
+      "expression": "rank(rel_num_all)",
+      "priority": 0.94
+    }
+  ]
+}

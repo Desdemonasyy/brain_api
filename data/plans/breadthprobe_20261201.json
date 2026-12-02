@@ -1,0 +1,57 @@
+{
+  "batch": "breadthprobe_20261201",
+  "hypothesis": "收益分布方向最高S0.49已放弃。本轮测试行业扩散/breadth而非个股group_rank：统计子行业内ROE或利润率改善公司占比、盈利预期净上调比例、行业连续基本面变化、个股相对行业改善、价格趋势参与率、放量参与率与波动收缩参与率。group_mean(if_else(...))及group_mean(ts_delta(...))在历史候选中使用次数为0。个股EPS修正历史最高S0.59，不重复；仅测试行业净修正扩散。S>=0.8再检查self和复合，不扫描窗口。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP3000",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "decay": 12,
+    "truncation": 0.01,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "BR_ROE_UP63",
+      "expression": "rank(group_mean(if_else(ts_delta(operating_income / equity, 63) > 0, 1, 0), 1, subindustry))",
+      "priority": 0.99
+    },
+    {
+      "label": "BR_MARGIN_UP126",
+      "expression": "rank(group_mean(if_else(ts_delta(operating_income / sales, 126) > 0, 1, 0), 1, subindustry))",
+      "priority": 0.98
+    },
+    {
+      "label": "BR_EPS_NET20",
+      "expression": "rank(group_mean(if_else(is_nan(ts_delta(anl4_afv4_eps_mean, 20)), 0, sign(ts_delta(anl4_afv4_eps_mean, 20))), 1, subindustry))",
+      "priority": 0.97
+    },
+    {
+      "label": "BR_ROE_PEER63",
+      "expression": "rank(group_mean(ts_delta(operating_income / equity, 63), 1, subindustry))",
+      "priority": 0.96
+    },
+    {
+      "label": "BR_ROE_IDIO63",
+      "expression": "rank(ts_delta(operating_income / equity, 63) - group_mean(ts_delta(operating_income / equity, 63), 1, subindustry))",
+      "priority": 0.95
+    },
+    {
+      "label": "BR_PRICE_TREND20",
+      "expression": "rank(group_mean(if_else(close > ts_mean(close, 20), 1, 0), 1, subindustry))",
+      "priority": 0.94
+    },
+    {
+      "label": "BR_VOLUME_HOT5_NEG",
+      "expression": "-rank(ts_mean(group_mean(if_else(volume / adv20 > 1, 1, 0), 1, subindustry), 5))",
+      "priority": 0.93
+    },
+    {
+      "label": "BR_VOL_CALM",
+      "expression": "rank(group_mean(if_else(ts_std_dev(returns, 10) < ts_std_dev(returns, 60), 1, 0), 1, subindustry))",
+      "priority": 0.92
+    }
+  ]
+}

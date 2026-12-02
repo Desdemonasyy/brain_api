@@ -1,0 +1,46 @@
+{
+  "batch": "prprobe2_20261201",
+  "hypothesis": "PR_RELNUM (rank(rel_num_all), decay12) 突破：S1.36/F1.20 过G3，self仅0.543（真正独立轴），唯一问题 T=0.73%<1% 致 LOW_TURNOVER FAIL。rel_num_all 是慢变字段（产品重叠公司数）。本轮：降 decay 提换手、group_rank 提 S+换手、ts_rank/ts_delta 加变化成分提换手。目标 T>1% 过 G4，保持 S>=1.25。胜者再复合 skew/ROE 冲 EXCELLENT。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP3000",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "truncation": 0.01,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "RN_d0",
+      "expression": "rank(rel_num_all)",
+      "priority": 0.99,
+      "settings": {"decay": 0}
+    },
+    {
+      "label": "RN_GRP_d12",
+      "expression": "group_rank(rel_num_all, subindustry)",
+      "priority": 0.98,
+      "settings": {"decay": 12}
+    },
+    {
+      "label": "RN_GRP_d20",
+      "expression": "group_rank(rel_num_all, subindustry)",
+      "priority": 0.97,
+      "settings": {"decay": 20}
+    },
+    {
+      "label": "RN_TSRANK60",
+      "expression": "rank(ts_rank(rel_num_all, 60))",
+      "priority": 0.96,
+      "settings": {"decay": 12}
+    },
+    {
+      "label": "RN_DELTA20",
+      "expression": "rank(ts_delta(rel_num_all, 20))",
+      "priority": 0.95,
+      "settings": {"decay": 12}
+    }
+  ]
+}

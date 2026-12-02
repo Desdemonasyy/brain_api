@@ -1,0 +1,40 @@
+{
+  "batch": "prprobe3_20261201",
+  "hypothesis": "RN_d0 (rank(rel_num_all), decay0) S1.38/F1.22 过G3，self0.543，T=0.850%仅差0.15%过G4。加小权重高换手反转腿把T拉过1%，反转腿正S（PEER3验证），复合后S应保持>=1.25。rel_num独立轴控制整体self。测不同反转窗口和权重。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP3000",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "truncation": 0.01,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "RN_REV5_w3_d0",
+      "expression": "rank(rel_num_all) - 0.3 * rank(ts_rank(returns, 5))",
+      "priority": 0.99,
+      "settings": {"decay": 0}
+    },
+    {
+      "label": "RN_REV5_w5_d0",
+      "expression": "rank(rel_num_all) - 0.5 * rank(ts_rank(returns, 5))",
+      "priority": 0.98,
+      "settings": {"decay": 0}
+    },
+    {
+      "label": "RN_REV10_w3_d0",
+      "expression": "rank(rel_num_all) - 0.3 * rank(ts_rank(returns, 10))",
+      "priority": 0.97,
+      "settings": {"decay": 0}
+    },
+    {
+      "label": "RN_GRPREV5_w3_d0",
+      "expression": "rank(rel_num_all) - 0.3 * group_rank(ts_rank(returns, 5), subindustry)",
+      "priority": 0.96,
+      "settings": {"decay": 0}
+    }
+  ]
+}

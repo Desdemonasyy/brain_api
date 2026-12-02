@@ -1,0 +1,62 @@
+{
+  "batch": "regprobe_20261201",
+  "hypothesis": "切换至滚动回归风险分解，不延续ROE/IVHV/实体反转或既有buzz残差。行业收益与个股收益同单位，用group_mean(returns,1,subindustry)构造行业基准；分别检验残差反转、滚动alpha、alpha/残差波动、低行业beta、行业R²、低特异性波动。量价回归只用ts_zscore(volume,60)消除单位不兼容，检验成交量敏感度与成交量调整后的残差收益。目标是发现独立收益轴，单腿S>=0.8再检查self与相互PnL相关，不做窗口扫描。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP3000",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "decay": 12,
+    "truncation": 0.01,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "RG_PEER_RESID_REV",
+      "expression": "-rank(ts_mean(ts_regression(returns, group_mean(returns, 1, subindustry), 60, rettype=2), 5))",
+      "priority": 0.99
+    },
+    {
+      "label": "RG_PEER_ALPHA126",
+      "expression": "rank(ts_regression(returns, group_mean(returns, 1, subindustry), 126, rettype=1))",
+      "priority": 0.98
+    },
+    {
+      "label": "RG_PEER_ALPHA_IR126",
+      "expression": "rank(ts_regression(returns, group_mean(returns, 1, subindustry), 126, rettype=1) / (ts_std_dev(ts_regression(returns, group_mean(returns, 1, subindustry), 126, rettype=2), 126) + 0.001))",
+      "priority": 0.97
+    },
+    {
+      "label": "RG_PEER_BETA126_LOW",
+      "expression": "-rank(ts_regression(returns, group_mean(returns, 1, subindustry), 126, rettype=0))",
+      "priority": 0.96
+    },
+    {
+      "label": "RG_PEER_R2_60",
+      "expression": "rank(ts_regression(returns, group_mean(returns, 1, subindustry), 60, rettype=4))",
+      "priority": 0.95
+    },
+    {
+      "label": "RG_PEER_IDIOVOL_LOW",
+      "expression": "-rank(ts_std_dev(ts_regression(returns, group_mean(returns, 1, subindustry), 60, rettype=2), 20))",
+      "priority": 0.94
+    },
+    {
+      "label": "RG_VOL_BETA60_NEG",
+      "expression": "-rank(ts_regression(returns, ts_zscore(volume, 60), 60, rettype=0))",
+      "priority": 0.93
+    },
+    {
+      "label": "RG_VOL_RESID_REV",
+      "expression": "-rank(ts_mean(ts_regression(returns, ts_zscore(volume, 60), 60, rettype=2), 5))",
+      "priority": 0.92
+    },
+    {
+      "label": "RG_VOL_ALPHA126",
+      "expression": "rank(ts_regression(returns, ts_zscore(volume, 60), 126, rettype=1))",
+      "priority": 0.91
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "batch": "optermp_20261202",
+  "hypothesis": "已验证期权域内的新轴：option8 put IV 全期限与 skew 期限结构（组合只用过 call_120/skew_270）。理论：①put IV 期限斜率(短/长)平坦陡峭反映近期恐慌/事件风险；②put-call 偏斜(put IV-call IV)反映看跌仓位；③skew 短期限 vs 长期限差。这些与现有 call IVHV 腿、skew_270 正交。cov0.95-0.97 全加 ts_backfill60 防 CONCENTRATED_WEIGHT。目标单腿 S>=1.0。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP3000",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "truncation": 0.01,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY",
+    "decay": 20
+  },
+  "items": [
+    {
+      "label": "PUT_TERM_pos",
+      "expression": "rank(ts_backfill(implied_volatility_put_10, 60) / ts_backfill(implied_volatility_put_1080, 60))",
+      "priority": 0.99
+    },
+    {
+      "label": "PUT_TERM_neg",
+      "expression": "-rank(ts_backfill(implied_volatility_put_10, 60) / ts_backfill(implied_volatility_put_1080, 60))",
+      "priority": 0.98
+    },
+    {
+      "label": "PUT_TERM_120_720",
+      "expression": "rank(ts_backfill(implied_volatility_put_120, 60) / ts_backfill(implied_volatility_put_720, 60))",
+      "priority": 0.97
+    },
+    {
+      "label": "MEAN_TERM_pos",
+      "expression": "rank(ts_backfill(implied_volatility_mean_10, 60) / ts_backfill(implied_volatility_mean_1080, 60))",
+      "priority": 0.96
+    },
+    {
+      "label": "PC_SKEW20_pos",
+      "expression": "rank((ts_backfill(implied_volatility_put_20, 60) - ts_backfill(implied_volatility_call_20, 60)) / (ts_backfill(implied_volatility_mean_20, 60) + 0.0001))",
+      "priority": 0.95
+    },
+    {
+      "label": "PC_SKEW20_neg",
+      "expression": "-rank((ts_backfill(implied_volatility_put_20, 60) - ts_backfill(implied_volatility_call_20, 60)) / (ts_backfill(implied_volatility_mean_20, 60) + 0.0001))",
+      "priority": 0.94
+    },
+    {
+      "label": "SKEW_TERM_pos",
+      "expression": "rank(ts_backfill(implied_volatility_mean_skew_10, 60) - ts_backfill(implied_volatility_mean_skew_1080, 60))",
+      "priority": 0.93
+    },
+    {
+      "label": "PUT_TERM_DELTA",
+      "expression": "rank(ts_delta(ts_backfill(implied_volatility_put_10, 60) / ts_backfill(implied_volatility_put_1080, 60), 20))",
+      "priority": 0.92
+    }
+  ]
+}

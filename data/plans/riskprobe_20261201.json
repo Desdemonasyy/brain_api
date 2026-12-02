@@ -1,0 +1,57 @@
+{
+  "batch": "riskprobe_20261201",
+  "hypothesis": "回归β方向因self>0.79且F<1已放弃。本轮使用台账中从未出现的收益分布与路径结构：一阶收益自相关（双向 polarity 探针）、实现偏度与峰度（高彩票偏度/厚尾做空）、上下行半波动比、低波动率的波动、路径调整趋势效率、上涨日胜率。全部只使用returns，不引入既有ROE/IVHV/反转字段；先测单腿，S>=0.8才检查self和复合，不扫描窗口。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP3000",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "decay": 12,
+    "truncation": 0.01,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "RS_AUTOCORR_POS",
+      "expression": "rank(ts_corr(returns, ts_delay(returns, 1), 20))",
+      "priority": 0.99
+    },
+    {
+      "label": "RS_AUTOCORR_NEG",
+      "expression": "-rank(ts_corr(returns, ts_delay(returns, 1), 20))",
+      "priority": 0.98
+    },
+    {
+      "label": "RS_SKEW_NEG",
+      "expression": "-rank(ts_mean(returns * returns * returns, 20) / (ts_std_dev(returns, 20) * ts_std_dev(returns, 20) * ts_std_dev(returns, 20) + 0.00000001))",
+      "priority": 0.97
+    },
+    {
+      "label": "RS_KURT_NEG",
+      "expression": "-rank(ts_mean(returns * returns * returns * returns, 20) / (ts_std_dev(returns, 20) * ts_std_dev(returns, 20) * ts_std_dev(returns, 20) * ts_std_dev(returns, 20) + 0.000000000001))",
+      "priority": 0.96
+    },
+    {
+      "label": "RS_SEMIVOL_UPDOWN",
+      "expression": "rank((ts_std_dev(if_else(returns > 0, returns, 0), 20) + 0.0001) / (ts_std_dev(if_else(returns < 0, returns, 0), 20) + 0.0001))",
+      "priority": 0.95
+    },
+    {
+      "label": "RS_VOL_OF_VOL_LOW",
+      "expression": "-rank(ts_std_dev(ts_std_dev(returns, 10), 60))",
+      "priority": 0.94
+    },
+    {
+      "label": "RS_TREND_EFF20",
+      "expression": "rank(ts_sum(returns, 20) / (ts_sum(abs(returns), 20) + 0.001))",
+      "priority": 0.93
+    },
+    {
+      "label": "RS_WINRATE20",
+      "expression": "rank(ts_mean(if_else(returns > 0, 1, 0), 20))",
+      "priority": 0.92
+    }
+  ]
+}

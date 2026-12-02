@@ -1,0 +1,40 @@
+{
+  "batch": "prprobe4_20261201",
+  "hypothesis": "prprobe3 加反转腿后 T 过 G4 但 T>12.5% 致 F 降到 0.97。需 T 落在 1%-12.5% 甜区：F=S×√(R/0.125) 锁定。RN_d0 单腿 T=0.85%，只需极小权重反转腿推 T 过 1%。试 w=0.1/0.15 + decay 4/8 + 反转窗口 10/20，让 T∈[1%,12.5%] 同时保持 S>=1.25。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP3000",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "truncation": 0.01,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "RN_REV10_w10_d4",
+      "expression": "rank(rel_num_all) - 0.10 * rank(ts_rank(returns, 10))",
+      "priority": 0.99,
+      "settings": {"decay": 4}
+    },
+    {
+      "label": "RN_REV10_w15_d4",
+      "expression": "rank(rel_num_all) - 0.15 * rank(ts_rank(returns, 10))",
+      "priority": 0.98,
+      "settings": {"decay": 4}
+    },
+    {
+      "label": "RN_REV10_w15_d8",
+      "expression": "rank(rel_num_all) - 0.15 * rank(ts_rank(returns, 10))",
+      "priority": 0.97,
+      "settings": {"decay": 8}
+    },
+    {
+      "label": "RN_REV20_w15_d4",
+      "expression": "rank(rel_num_all) - 0.15 * rank(ts_rank(returns, 20))",
+      "priority": 0.96,
+      "settings": {"decay": 4}
+    }
+  ]
+}

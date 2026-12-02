@@ -1,0 +1,37 @@
+{
+  "batch": "m16probe2_20261201",
+  "hypothesis": "m16probe 结论：7个model16因子全部S≈-0.80（疑似同源），forward_price无效。反转符号应得S≈+0.80。先验证反转composite的S与self；若self低（<0.6），作为小权重分散腿复合到skew方向（WjYeAZaN同族），测试是否提升Sharpe或降低self。这些是模型厂商预计算因子，与手工构造正交。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP3000",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "decay": 12,
+    "truncation": 0.01,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "M16_COMPOSITE_REV",
+      "expression": "-rank(composite_factor_score_derivative)",
+      "priority": 0.99
+    },
+    {
+      "label": "M16_RELVAL_REV",
+      "expression": "-rank(relative_valuation_rank_derivative)",
+      "priority": 0.98
+    },
+    {
+      "label": "C_M16COMP_SKEW270",
+      "expression": "rank(ts_backfill(implied_volatility_mean_skew_270, 60)) - 0.5 * rank(composite_factor_score_derivative)",
+      "priority": 0.97
+    },
+    {
+      "label": "C_M16COMP_SKEW_ROE",
+      "expression": "rank(ts_backfill(implied_volatility_mean_skew_270, 60)) + rank(ts_delta(operating_income / equity, 63)) - 0.5 * rank(composite_factor_score_derivative)",
+      "priority": 0.96
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "batch": "beprobe_20261201",
+  "hypothesis": "全新方向：option9 breakeven 价格结构。call_breakeven 历史仅用1次，put_breakeven/option_breakeven 零使用。breakeven 是期权市场定价的预期价格，call breakeven-现价=看涨预期上行空间，现价-put breakeven=看跌预期下行保护，两者不对称反映市场涨跌偏好。必须用 close 归一化才能跨股比较。与 skew（波动率偏度）、ROE（基本面）、反转（价格动量）正交。单腿 S>=0.8 再检查 self 与复合。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP3000",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "decay": 12,
+    "truncation": 0.01,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "BE_CALL_UP20",
+      "expression": "rank((call_breakeven_20 - close) / close)",
+      "priority": 0.99
+    },
+    {
+      "label": "BE_PUT_DOWN20",
+      "expression": "rank((close - put_breakeven_20) / close)",
+      "priority": 0.98
+    },
+    {
+      "label": "BE_ASYM20",
+      "expression": "rank((call_breakeven_20 - put_breakeven_20) / close)",
+      "priority": 0.97
+    },
+    {
+      "label": "BE_RATIO20",
+      "expression": "rank((call_breakeven_20 - close) / (close - put_breakeven_20 + 0.0001))",
+      "priority": 0.96
+    },
+    {
+      "label": "BE_CALL_UP60",
+      "expression": "rank((call_breakeven_60 - close) / close)",
+      "priority": 0.95
+    },
+    {
+      "label": "BE_PUT_DOWN60",
+      "expression": "rank((close - put_breakeven_60) / close)",
+      "priority": 0.94
+    },
+    {
+      "label": "BE_ASYM60",
+      "expression": "rank((call_breakeven_60 - put_breakeven_60) / close)",
+      "priority": 0.93
+    },
+    {
+      "label": "BE_COMB_UP120",
+      "expression": "rank((option_breakeven_120 - close) / close)",
+      "priority": 0.92
+    },
+    {
+      "label": "BE_CALL_UP_TS20",
+      "expression": "rank(ts_delta((call_breakeven_20 - close) / close, 20))",
+      "priority": 0.91
+    },
+    {
+      "label": "BE_PUT_DOWN_TS20",
+      "expression": "-rank(ts_delta((put_breakeven_20 - close) / close, 20))",
+      "priority": 0.90
+    }
+  ]
+}

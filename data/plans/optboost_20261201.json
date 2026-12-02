@@ -1,0 +1,65 @@
+{
+  "batch": "optboost_20261201",
+  "hypothesis": "mLKj1Z12 (rank三腿 S1.45/F1.36/self0.622) Sharpe 偏低。核心杠杆：把 rank 换成 group_rank(subindustry)——PEER3 纯同业三腿借此把 S 推到 2.84。同时加 PEER3 验证过的反转/区间位置腿、调 decay、调权重。保持 skew_270 独立轴控制 self。目标 S≥2.0 且 self<0.7。skew_270 带 ts_backfill(60) 保证 coverage。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP3000",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "decay": 30,
+    "truncation": 0.01,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "GRP3_SKEW_ROE_IVHV_d20",
+      "expression": "group_rank(ts_backfill(implied_volatility_mean_skew_270, 60), subindustry) + group_rank(ts_delta(operating_income / equity, 63), subindustry) + group_rank(ts_rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20), 252), subindustry)",
+      "priority": 0.99,
+      "settings": {"decay": 20}
+    },
+    {
+      "label": "GRP3_SKEW_ROE_IVHV_d30",
+      "expression": "group_rank(ts_backfill(implied_volatility_mean_skew_270, 60), subindustry) + group_rank(ts_delta(operating_income / equity, 63), subindustry) + group_rank(ts_rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20), 252), subindustry)",
+      "priority": 0.98,
+      "settings": {"decay": 30}
+    },
+    {
+      "label": "GRP3_SKEW_ROE_IVHV_d40",
+      "expression": "group_rank(ts_backfill(implied_volatility_mean_skew_270, 60), subindustry) + group_rank(ts_delta(operating_income / equity, 63), subindustry) + group_rank(ts_rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20), 252), subindustry)",
+      "priority": 0.97,
+      "settings": {"decay": 40}
+    },
+    {
+      "label": "GRP4_SKEW_ROE_IVHV_REV_d30",
+      "expression": "group_rank(ts_backfill(implied_volatility_mean_skew_270, 60), subindustry) + group_rank(ts_delta(operating_income / equity, 63), subindustry) + group_rank(ts_rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20), 252), subindustry) - group_rank(ts_rank(returns, 5), subindustry)",
+      "priority": 0.96,
+      "settings": {"decay": 30}
+    },
+    {
+      "label": "GRP4_SKEW_ROE_IVHV_RNG_d30",
+      "expression": "group_rank(ts_backfill(implied_volatility_mean_skew_270, 60), subindustry) + group_rank(ts_delta(operating_income / equity, 63), subindustry) + group_rank(ts_rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20), 252), subindustry) - group_rank(ts_mean((close - low) / (high - low + 0.0001), 3), subindustry)",
+      "priority": 0.95,
+      "settings": {"decay": 30}
+    },
+    {
+      "label": "GRP5_SKEW_ROE_IVHV_REV_RNG_d30",
+      "expression": "group_rank(ts_backfill(implied_volatility_mean_skew_270, 60), subindustry) + group_rank(ts_delta(operating_income / equity, 63), subindustry) + group_rank(ts_rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20), 252), subindustry) - group_rank(ts_rank(returns, 5), subindustry) - group_rank(ts_mean((close - low) / (high - low + 0.0001), 3), subindustry)",
+      "priority": 0.94,
+      "settings": {"decay": 30}
+    },
+    {
+      "label": "WGT_GRP3_SKEW_ROE_IVHV_d30",
+      "expression": "group_rank(ts_backfill(implied_volatility_mean_skew_270, 60), subindustry) + 0.8 * group_rank(ts_delta(operating_income / equity, 63), subindustry) + 0.8 * group_rank(ts_rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20), 252), subindustry)",
+      "priority": 0.93,
+      "settings": {"decay": 30}
+    },
+    {
+      "label": "GRP3_SKEW180_ROE_IVHV_d30",
+      "expression": "group_rank(ts_backfill(implied_volatility_mean_skew_180, 60), subindustry) + group_rank(ts_delta(operating_income / equity, 63), subindustry) + group_rank(ts_rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20), 252), subindustry)",
+      "priority": 0.92,
+      "settings": {"decay": 30}
+    }
+  ]
+}

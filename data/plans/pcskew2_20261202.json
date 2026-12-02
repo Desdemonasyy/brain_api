@@ -1,0 +1,57 @@
+{
+  "batch": "pcskew2_20261202",
+  "hypothesis": "PC_SKEW20_neg S1.50/DD6.52% 强信号，但 T=20.36%>12.5% 拖累 F=0.99 且多空不平衡(1716/1226)。F=S×sqrt(R/T) 在 T>12.5% 受罚。目标：降 T<=12.5% 使 F 升至~1.26，group_rank 平衡多空。手段：decay40、ts_mean平滑、group_rank(subindustry)、不同 put 期限(10/120/150/180)、叠加 ROE 腿。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP3000",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "truncation": 0.01,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY",
+    "decay": 40
+  },
+  "items": [
+    {
+      "label": "PCS20_neg_d40",
+      "expression": "-rank((ts_backfill(implied_volatility_put_20, 60) - ts_backfill(implied_volatility_call_20, 60)) / (ts_backfill(implied_volatility_mean_20, 60) + 0.0001))",
+      "priority": 0.99
+    },
+    {
+      "label": "PCS20_grp",
+      "expression": "-group_rank((ts_backfill(implied_volatility_put_20, 60) - ts_backfill(implied_volatility_call_20, 60)) / (ts_backfill(implied_volatility_mean_20, 60) + 0.0001), subindustry)",
+      "priority": 0.98
+    },
+    {
+      "label": "PCS20_neg_sm5",
+      "expression": "-rank(ts_mean((ts_backfill(implied_volatility_put_20, 60) - ts_backfill(implied_volatility_call_20, 60)) / (ts_backfill(implied_volatility_mean_20, 60) + 0.0001), 5))",
+      "priority": 0.97
+    },
+    {
+      "label": "PCS150_neg",
+      "expression": "-rank((ts_backfill(implied_volatility_put_150, 60) - ts_backfill(implied_volatility_call_150, 60)) / (ts_backfill(implied_volatility_mean_150, 60) + 0.0001))",
+      "priority": 0.96
+    },
+    {
+      "label": "PCS120_neg",
+      "expression": "-rank((ts_backfill(implied_volatility_put_120, 60) - ts_backfill(implied_volatility_call_120, 60)) / (ts_backfill(implied_volatility_mean_120, 60) + 0.0001))",
+      "priority": 0.95
+    },
+    {
+      "label": "PCS180_neg",
+      "expression": "-rank((ts_backfill(implied_volatility_put_180, 60) - ts_backfill(implied_volatility_call_180, 60)) / (ts_backfill(implied_volatility_mean_180, 60) + 0.0001))",
+      "priority": 0.94
+    },
+    {
+      "label": "PCS20_grp_ROE",
+      "expression": "-group_rank((ts_backfill(implied_volatility_put_20, 60) - ts_backfill(implied_volatility_call_20, 60)) / (ts_backfill(implied_volatility_mean_20, 60) + 0.0001), subindustry) + 0.5 * group_rank(ts_rank(operating_income / equity, 126), subindustry)",
+      "priority": 0.93
+    },
+    {
+      "label": "PCS10_neg",
+      "expression": "-rank((ts_backfill(implied_volatility_put_10, 60) - ts_backfill(implied_volatility_call_10, 60)) / (ts_backfill(implied_volatility_mean_10, 60) + 0.0001))",
+      "priority": 0.92
+    }
+  ]
+}

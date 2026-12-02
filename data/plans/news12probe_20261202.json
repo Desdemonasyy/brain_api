@@ -1,0 +1,67 @@
+{
+  "batch": "news12probe_20261202",
+  "hypothesis": "全新空白领域：news12 新闻事件窗口微观结构（800 VECTOR 字段，cov=1.0，多数 alphaCount=0 从未使用）。理论：新闻后价格反应（1/5/90分钟窗口）反映市场即时情绪，存在过度反应→反转（或不足→动量）效应；新闻量能/成交异常反映关注度。用 vec_avg 聚合每日多事件，测多窗口×双向。这是与现有价量/期权/基本面/rel_num 完全正交的新数据源。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP3000",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "truncation": 0.01,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY",
+    "decay": 5
+  },
+  "items": [
+    {
+      "label": "REACT_1M_pos",
+      "expression": "rank(vec_avg(one_minute_price_change_percent))",
+      "priority": 0.99
+    },
+    {
+      "label": "REACT_1M_neg",
+      "expression": "-rank(vec_avg(one_minute_price_change_percent))",
+      "priority": 0.98
+    },
+    {
+      "label": "REACT_5M_pos",
+      "expression": "rank(vec_avg(five_minute_price_change_percent))",
+      "priority": 0.97
+    },
+    {
+      "label": "REACT_5M_neg",
+      "expression": "-rank(vec_avg(five_minute_price_change_percent))",
+      "priority": 0.96
+    },
+    {
+      "label": "REACT_90M_neg",
+      "expression": "-rank(vec_avg(percent_price_change_90_minutes_post_news))",
+      "priority": 0.95
+    },
+    {
+      "label": "REACT_90M_pos",
+      "expression": "rank(vec_avg(percent_price_change_90_minutes_post_news))",
+      "priority": 0.94
+    },
+    {
+      "label": "NEWS_CNT5",
+      "expression": "rank(ts_sum(vec_count(one_minute_price_change_percent), 5))",
+      "priority": 0.93
+    },
+    {
+      "label": "VOL_RATIO",
+      "expression": "rank(vec_avg(main_session_volume_ratio))",
+      "priority": 0.92
+    },
+    {
+      "label": "VOL_DEV",
+      "expression": "rank(vec_avg(trading_volume_deviation_std_1555))",
+      "priority": 0.91
+    },
+    {
+      "label": "REACT_5M_sm5",
+      "expression": "rank(ts_mean(vec_avg(five_minute_price_change_percent), 5))",
+      "priority": 0.90
+    }
+  ]
+}

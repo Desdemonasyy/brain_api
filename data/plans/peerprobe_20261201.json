@@ -1,0 +1,43 @@
+{
+  "batch": "peerprobe_20261201",
+  "hypothesis": "rK028l2E (PEER3) S2.84/self0.597 是当前最强候选。rel_num_all 与它 PnL 负相关 -0.10，是天然对冲分散轴。把 rel_num 作为分散腿融入 PEER3 骨架，预期：S 突破 3.0 或 self 降至 0.55 以下。测不同权重(0.3/0.5/0.8)、rank vs group_rank、decay 30/40。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP3000",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "truncation": 0.01,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY",
+    "decay": 40
+  },
+  "items": [
+    {
+      "label": "PEER3_RN_w5",
+      "expression": "-group_rank(ts_rank(returns, 10), subindustry) + 0.8 * group_rank(ts_rank(operating_income / equity, 126), subindustry) - 0.5 * group_rank(ts_mean((close - low) / (high - low), 3), subindustry) + 0.5 * rank(rel_num_all)",
+      "priority": 0.99
+    },
+    {
+      "label": "PEER3_RN_w3",
+      "expression": "-group_rank(ts_rank(returns, 10), subindustry) + 0.8 * group_rank(ts_rank(operating_income / equity, 126), subindustry) - 0.5 * group_rank(ts_mean((close - low) / (high - low), 3), subindustry) + 0.3 * rank(rel_num_all)",
+      "priority": 0.98
+    },
+    {
+      "label": "PEER3_RN_w8",
+      "expression": "-group_rank(ts_rank(returns, 10), subindustry) + 0.8 * group_rank(ts_rank(operating_income / equity, 126), subindustry) - 0.5 * group_rank(ts_mean((close - low) / (high - low), 3), subindustry) + 0.8 * rank(rel_num_all)",
+      "priority": 0.97
+    },
+    {
+      "label": "PEER3_RNGRP_w5",
+      "expression": "-group_rank(ts_rank(returns, 10), subindustry) + 0.8 * group_rank(ts_rank(operating_income / equity, 126), subindustry) - 0.5 * group_rank(ts_mean((close - low) / (high - low), 3), subindustry) + 0.5 * group_rank(rel_num_all, subindustry)",
+      "priority": 0.96
+    },
+    {
+      "label": "PEER3_RN_w5_d30",
+      "expression": "-group_rank(ts_rank(returns, 10), subindustry) + 0.8 * group_rank(ts_rank(operating_income / equity, 126), subindustry) - 0.5 * group_rank(ts_mean((close - low) / (high - low), 3), subindustry) + 0.5 * rank(rel_num_all)",
+      "priority": 0.95,
+      "settings": {"decay": 30}
+    }
+  ]
+}

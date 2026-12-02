@@ -1,0 +1,27 @@
+{
+  "batch": "probe_combo_20261201",
+  "hypothesis": "基于 probe_20261201 实测，只复合有独立收益且低相关的构造，不做窗口扫描。ROE_DELTA63(N1K7196g) S1.23/F0.89，self max0.500；IVR_TSRANK252(QPW7P0Xg) S0.83/F0.57，self max0.479；两者日PnL相关-0.145。BODY_REV3(A1Ll1m1d) R12.77%但self max0.834，不可单独提交；因其与ROE变化相关-0.267，仅以0.5权重测试能否提升收益并分散相关性。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP3000",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "decay": 12,
+    "truncation": 0.01,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "NC_ROED_IVR",
+      "expression": "rank(ts_delta(operating_income / equity, 63)) + rank(ts_rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20), 252))",
+      "priority": 0.99
+    },
+    {
+      "label": "NC_ROED_IVR_BODY05",
+      "expression": "rank(ts_delta(operating_income / equity, 63)) + rank(ts_rank(ts_backfill(implied_volatility_call_120 / parkinson_volatility_120, 20), 252)) - 0.5 * rank(ts_mean((close - open) / (high - low + 0.0001), 3))",
+      "priority": 0.98
+    }
+  ]
+}

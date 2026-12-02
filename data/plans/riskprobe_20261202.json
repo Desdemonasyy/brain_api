@@ -1,0 +1,57 @@
+{
+  "batch": "riskprobe_20261202",
+  "hypothesis": "全新空白领域：model51 风险分解（12 字段我的组合零使用）。理论强 anomalous：①特质波动率之谜 Ang2006，高 idio vol→未来低收益（负向）；②低 beta 异象；③低 SPY 相关溢价。构造 unsystematic_risk/beta/correlation/systematic_ratio 的水平与变化量，两个方向定 sign。与价量/期权/基本面/rel_num 正交。cov 0.94-0.98 统一 ts_backfill60 防 CONCENTRATED_WEIGHT。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP3000",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "truncation": 0.01,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY",
+    "decay": 10
+  },
+  "items": [
+    {
+      "label": "IVOL30_neg",
+      "expression": "-rank(ts_backfill(unsystematic_risk_last_30_days, 60))",
+      "priority": 0.99
+    },
+    {
+      "label": "IVOL30_pos",
+      "expression": "rank(ts_backfill(unsystematic_risk_last_30_days, 60))",
+      "priority": 0.98
+    },
+    {
+      "label": "IVOL60_neg",
+      "expression": "-rank(ts_backfill(unsystematic_risk_last_60_days, 60))",
+      "priority": 0.97
+    },
+    {
+      "label": "BETA60_neg",
+      "expression": "-rank(ts_backfill(beta_last_60_days_spy, 60))",
+      "priority": 0.96
+    },
+    {
+      "label": "BETA60_pos",
+      "expression": "rank(ts_backfill(beta_last_60_days_spy, 60))",
+      "priority": 0.95
+    },
+    {
+      "label": "CORR60_neg",
+      "expression": "-rank(ts_backfill(correlation_last_60_days_spy, 60))",
+      "priority": 0.94
+    },
+    {
+      "label": "SYSRATIO",
+      "expression": "rank(ts_backfill(systematic_risk_last_60_days, 60) / (ts_backfill(systematic_risk_last_60_days, 60) + ts_backfill(unsystematic_risk_last_60_days, 60) + 0.0001))",
+      "priority": 0.93
+    },
+    {
+      "label": "IVOL_DELTA_neg",
+      "expression": "-rank(ts_delta(ts_backfill(unsystematic_risk_last_30_days, 60), 20))",
+      "priority": 0.92
+    }
+  ]
+}

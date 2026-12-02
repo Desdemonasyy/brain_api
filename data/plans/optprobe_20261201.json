@@ -1,0 +1,62 @@
+{
+  "batch": "optprobe_20261201",
+  "hypothesis": "全新期权 term structure 方向：option8 的 IV call 期限结构（短端-长端spread）、HV 期限结构、IV skew 截面；option9 的 PCR OI 短端-长端结构。所有字段历史使用次数均为 0，与既有 ROE/IVHV_ratio/反转完全正交。IV term spread 反映市场对短期 vs 长期波动率的定价，短端更肥尾→下行风险定价；PCR term structure 反映期权市场跨期限的避险偏好。先用单腿探针，S>=0.8 才进复合/self 检查。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP3000",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "decay": 12,
+    "truncation": 0.01,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY"
+  },
+  "items": [
+    {
+      "label": "OS_IVCALL_SPREAD10_360",
+      "expression": "rank(implied_volatility_call_10 - implied_volatility_call_360)",
+      "priority": 0.99
+    },
+    {
+      "label": "OS_IVCALL_SPREAD20_180",
+      "expression": "rank(implied_volatility_call_20 - implied_volatility_call_180)",
+      "priority": 0.98
+    },
+    {
+      "label": "OS_IVCALL_SPREAD10_120",
+      "expression": "rank(implied_volatility_call_10 - implied_volatility_call_120)",
+      "priority": 0.97
+    },
+    {
+      "label": "OS_HV_SPREAD10_120",
+      "expression": "rank(historical_volatility_10 - historical_volatility_120)",
+      "priority": 0.96
+    },
+    {
+      "label": "OS_IVHV_SPREAD20",
+      "expression": "rank((implied_volatility_call_20 - implied_volatility_call_180) - (historical_volatility_10 - historical_volatility_120))",
+      "priority": 0.95
+    },
+    {
+      "label": "OS_IV_SKEW_20",
+      "expression": "rank(implied_volatility_mean_skew_20)",
+      "priority": 0.94
+    },
+    {
+      "label": "OS_IV_SKEW_TERM20_360",
+      "expression": "rank(implied_volatility_mean_skew_20 - implied_volatility_mean_skew_360)",
+      "priority": 0.93
+    },
+    {
+      "label": "OS_PCR_SPREAD10_180",
+      "expression": "rank(ts_backfill(pcr_oi_10, 20) - ts_backfill(pcr_oi_180, 20))",
+      "priority": 0.92
+    },
+    {
+      "label": "OS_PCR_SPREAD30_360",
+      "expression": "rank(ts_backfill(pcr_oi_30, 20) - ts_backfill(pcr_oi_360, 20))",
+      "priority": 0.91
+    }
+  ]
+}

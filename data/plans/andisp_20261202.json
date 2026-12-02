@@ -1,0 +1,57 @@
+{
+  "batch": "andisp_20261202",
+  "hypothesis": "全新领域：analyst4 分析师估计分歧/偏度（high/low/median/number 全 cov=1.0 且历史零使用）。经典 DMS 效应：分歧高→未来收益低（负向）。构造 (high-low) 分歧与 (mean-median) 偏度，用 abs(mean)/close 归一化。两个方向都测以定 sign。与现有价量/期权/rel_num 正交，目标单腿 S>=1.0 找到可用方向。",
+  "defaults": {
+    "region": "USA",
+    "universe": "TOP3000",
+    "delay": 1,
+    "neutralization": "MARKET",
+    "truncation": 0.01,
+    "nanHandling": "OFF",
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY",
+    "decay": 10
+  },
+  "items": [
+    {
+      "label": "DISP_rel_pos",
+      "expression": "rank((ts_backfill(anl4_afv4_eps_high, 60) - ts_backfill(anl4_afv4_eps_low, 60)) / (abs(ts_backfill(anl4_afv4_eps_mean, 60)) + 0.01))",
+      "priority": 0.99
+    },
+    {
+      "label": "DISP_rel_neg",
+      "expression": "-rank((ts_backfill(anl4_afv4_eps_high, 60) - ts_backfill(anl4_afv4_eps_low, 60)) / (abs(ts_backfill(anl4_afv4_eps_mean, 60)) + 0.01))",
+      "priority": 0.98
+    },
+    {
+      "label": "DISP_prc_pos",
+      "expression": "rank((ts_backfill(anl4_afv4_eps_high, 60) - ts_backfill(anl4_afv4_eps_low, 60)) / close)",
+      "priority": 0.97
+    },
+    {
+      "label": "DISP_prc_neg",
+      "expression": "-rank((ts_backfill(anl4_afv4_eps_high, 60) - ts_backfill(anl4_afv4_eps_low, 60)) / close)",
+      "priority": 0.96
+    },
+    {
+      "label": "SKEW_pos",
+      "expression": "rank((ts_backfill(anl4_afv4_eps_mean, 60) - ts_backfill(anl4_afv4_median_eps, 60)) / (ts_backfill(anl4_afv4_eps_high, 60) - ts_backfill(anl4_afv4_eps_low, 60) + 0.01))",
+      "priority": 0.95
+    },
+    {
+      "label": "SKEW_neg",
+      "expression": "-rank((ts_backfill(anl4_afv4_eps_mean, 60) - ts_backfill(anl4_afv4_median_eps, 60)) / (ts_backfill(anl4_afv4_eps_high, 60) - ts_backfill(anl4_afv4_eps_low, 60) + 0.01))",
+      "priority": 0.94
+    },
+    {
+      "label": "COV_DELTA",
+      "expression": "rank(ts_delta(ts_backfill(anl4_afv4_eps_number, 60), 63))",
+      "priority": 0.93
+    },
+    {
+      "label": "DISP_DELTA_neg",
+      "expression": "-rank(ts_delta((ts_backfill(anl4_afv4_eps_high, 60) - ts_backfill(anl4_afv4_eps_low, 60)) / close, 63))",
+      "priority": 0.92
+    }
+  ]
+}
