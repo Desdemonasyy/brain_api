@@ -1,7 +1,7 @@
 # WorldQuant BRAIN 面试问答背诵版
 
-> 数据底稿（截至 2026-11-28，来自平台 API 与本地台账）
-> 注册 **2026-11-10**；等级 **GOLD**；累计模拟 **1046 条**；已提交且 ACTIVE **26 条**；首条提交 **2026-11-20**；最高等级 `legJOM22` **SPECTACULAR（S2.66 / F3.62 / T7.62%）**。
+> 数据底稿（平台 API + 本地台账，更新至 2026-12-02）
+> 注册 **2026-11-10**；等级 **GOLD**；累计模拟 **1046 条以上**；已提交且 ACTIVE **29 条**（台账口径）；首条提交 **2026-11-20**（`3q0oE5k6`）；Sharpe 最高 `legKabve` **SPECTACULAR（S3.18 / F2.97 / T9.82% / DD3.73%）**；Fitness 最高 `legJOM22` **（S2.66 / F3.62 / T7.62%）**。
 
 ## 0. 先记住这几个数字
 
@@ -9,11 +9,12 @@
 |---|---|
 | 注册日期 | 2026-11-10 |
 | 平台等级 | GOLD |
-| 累计模拟 | 1046 条 |
-| 已提交 / ACTIVE | 26 条 |
-| 提交率 | 约 2.5% |
-| 首条提交 | 2026-11-20 |
-| 最高等级 Alpha | `legJOM22`，SPECTACULAR |
+| 累计模拟 | 1046 条以上（11-28 平台口径，之后仍有新增） |
+| 已提交 / ACTIVE | 29 条（台账 12-02；11-28 网页提交的 legJOM22、GrQEqvJG 状态未回写） |
+| 提交率 | 约 3% |
+| 首条提交 | 2026-11-20（`3q0oE5k6`） |
+| 当前最好（Sharpe） | `legKabve`，SPECTACULAR，S3.18 / F2.97 / T9.82% / DD3.73% |
+| Fitness 最高 | `legJOM22`，F3.62 / S2.66 / T7.62% |
 | `legJOM22` 指标 | S2.66 / F3.62 / T7.62% / R23.14% / DD5.89% |
 | 常用四部分结构 | `rK0pjmM1`，S2.32 / F2.52 / T19.67% |
 | 平台默认 decay | 4（我脚本里默认写 30，是我自己的默认） |
@@ -61,13 +62,13 @@ Fitness = Sharpe * sqrt(abs(Returns) / max(Turnover, 0.125))
 
 ### 1. 什么时候注册的？提交了多少个 alpha？
 
-2026-11-10 注册，11-20 提交第一条。到现在平台上是 **26 条 ACTIVE**，背后累计跑过 **1046 条模拟**，提交率大概 2.5%。早期 11-20 到 11-23 以单字段/单算子和简单组合为主，11-24 之后集中在 TOP1000 的四部分组合，11-28 是 TOP200 的社媒版。
+2026-11-10 注册，11-20 提交第一条。到现在平台上是 **29 条 ACTIVE**，背后累计跑过 **1046 条以上模拟**，提交率大概 3%。早期 11-20 到 11-23 以单字段/单算子和简单组合为主，11-24 之后集中在 TOP1000 的四部分组合，11-28 是 TOP200 的社媒版，11-30 之后转到 TOP3000 的 PEER3 骨架，最好的一条是 12-02 提交的 `legKabve`。
 
 ### 2. 提交的 alpha 数量比较多，自己采用什么样的方式去研究、生成 alpha？
 
 不是手工一条条点。我用的是“批量生成 + 严格筛选”的半自动流水线：先写经济假设，再用模板批量生成候选，走平台 API 并发回测，本地台账过闸门，最后人工在网页确认 prod correlation 再提交。
 
-我没有做全自动工厂，我的做法是按自己的研究流程：先有经济假设，再把假设拆成可回测的表达式，批量跑 simulation，最后按 IS 指标、分年表现、相关性和子池做筛选。26 条 ACTIVE 背后是 1046 条模拟，大部分时间花在筛掉不合适的候选，而不是多写几条。
+我没有做全自动工厂，我的做法是按自己的研究流程：先有经济假设，再把假设拆成可回测的表达式，批量跑 simulation，最后按 IS 指标、分年表现、相关性和子池做筛选。29 条 ACTIVE 背后是 1000 多条模拟，大部分时间花在筛掉不合适的候选，而不是多写几条。
 
 ### 3. 自己搭建或者复刻因子工厂用的什么逻辑？
 
@@ -156,6 +157,8 @@ rank(ts_rank(anl4_afv4_eps_mean / close, 252))
 
 IS：Sharpe 2.66，Fitness 3.62，Turnover 7.62%，Returns 23.14%，Drawdown 5.89%，long 99 / short 95。
 
+> 注：如果问的是“现在最好的一条”，看下一节的 `legKabve`（S3.18）；`legJOM22` 是 Fitness 最高的一条，但 TOP200 容量小，适合当备选。
+
 #### 30 秒口述版
 
 > 这是一条由四个部分线性相加的 Alpha expression：第一部分是前瞻 E/P，找估值便宜的；第二部分是 call IV / 已实现波动，找期权情绪偏贵的；第三部分是 ROE，找质量好的；第四部分是社媒声量，找关注度高的。每部分先做时序分位再截面 rank，等权相加，TOP200 上用 MARKET 中性化、decay 18 压低 turnover，最后 Sharpe 2.66 / Fitness 3.62 / Turnover 7.62%。
@@ -230,6 +233,178 @@ IS：Sharpe 2.32，Fitness 2.52，Turnover 19.67%，Returns 23.17%。这条是�
 - 最后把 decay 和权重推上去：S2.42 / F3.15 / T9.52%。
 
 每一步只动一个变量，数字能对上，面试时也讲得清。
+
+---
+
+## 二·补：第一个 Alpha 与最好的 Alpha（问答版）
+
+> 三个说法先分清，别混：
+>
+> - 账号第一条提交：`3q0oE5k6`，2026-11-20，短期反转 + 盈利收益率的两腿版本；
+> - 四部分方法的第一条：`gJrENpav`（SUB_Rev2），2026-11-26，反转 + IV/HV + ROE，S2.84 / F1.76；
+> - 现在效果最好的：`legKabve`，2026-12-02，S3.18 / F2.97，ACTIVE。
+
+### 9.1 你的第一个 alpha 是什么？
+
+`3q0oE5k6`，2026-11-20 提交。设置：USA / TOP3000 / Delay 1 / MARKET / Decay 13 / Truncation 0.1。
+
+```text
+group_neutralize(winsorize(2 * rank(-1 * ts_delta(close, 6) / ts_std_dev(returns, 60))
+                           + rank(income / cap), std=3), subindustry)
+```
+
+它做的事：买近期跌得多的、盈利相对市值便宜的公司。`-ts_delta(close, 6) / ts_std_dev(returns, 60)` 是 6 日涨跌幅除以 60 日波动，跌得越多分越高；`income / cap` 是利润除以市值，越便宜分越高；外层 `winsorize` 去极端值，`group_neutralize(..., subindustry)` 做子行业中性化，避免整条 alpha 实际在押行业。
+
+IS：Sharpe 1.39 / Fitness 1.01 / Turnover 18.96% / Returns 9.96% / Drawdown 8.30% / Margin 10.5bp，评级 AVERAGE。当时 delay-1 门槛是 Sharpe 1.25、Fitness 1.0，属于压线过。
+
+怎么来的：当时先用两个最容易解释、又不同源的维度拼一条两腿 alpha，一条价格端、一条基本面端。
+
+- 价格端做短期反转：过去跌得多的预期反弹。不用原始收益，而是 `ts_delta(close, 6) / ts_std_dev(returns, 60)`，除以 60 日波动做风险调整，避免高波动股票把排序带偏；6 日是为了错开最常用的 5 日参数。
+- 基本面端做盈利收益率：`income / cap`，净利润除以市值，越便宜分越高。
+- 两项各自 `rank` 到 0–1 再相加，反转给 2 倍权重，因为短期反转在池子里单腿更强。
+- 外层 `winsorize(std=3)` 去掉比率型字段的厚尾，`group_neutralize(subindustry)` 防止整条 alpha 变成行业押注。
+- settings 用 TOP3000、delay 1、MARKET，decay 13 把换手从 40% 左右压到 19%，让 Fitness 过 1。
+
+结果 Sharpe 1.39 / Fitness 1.01，压线过。同一天 20 分钟后又把反转换成日内 `-(close - open) / open`、分子换成 `operating_income / cap` 试了一版（`A1xVw51E`，S1.81 / F1.37），两条都交了。这一步的定位是把流程跑通，不是最终信号。
+
+#### 30 秒口述版
+
+> 第一条是 11 月 20 号做的，想法是短期反转加盈利收益率。价格端用 6 日涨跌除以 60 日波动，做波动调整，跌得多的给正权重；基本面端用净利润除以市值，越便宜分越高。两项各自 rank 后相加，反转权重给 2，外面 winsorize 去极值，再按子行业中性化。设置是 TOP3000、delay 1、MARKET，decay 13 把换手压到 19%。最后 Sharpe 1.39、Fitness 1.01，刚过 delay-1 门槛。它的定位是把流程跑通，结构上只有两条腿，后面才加 IV、ROE。
+
+#### 追问时怎么答
+
+- **为什么选反转加盈利收益率**：一个吃短期价格错位，一个吃估值，两个维度不同源；而且都能一句话解释清楚，适合第一条。
+- **为什么反转项要除以波动**：不除的话排序容易被高波动股票主导，风险调整后更接近“同等风险下的跌幅”。
+- **为什么用 6 日**：短期反转常用 5 日，6 日错开一点，避免和最常见的参数完全重合；后来对比 5/10 日，差别不大。
+- **为什么 decay 13**：不压的话换手在 40% 左右，Fitness 被换手拖；13 天把 T 压到 19%，第一次过线。
+- **为什么只有 1.01 也交**：delay-1 门槛是 1.0，先跑通流程；结构升级是 11-24 之后那批四腿。
+- **弱点**：只有两条腿，反转偏短周期，F1.01 压线，换手 19% 仍偏高；后面加了 IV、ROE 才把 Sharpe 和 Fitness 拉开。
+
+### 9.2 你最好的 alpha 是哪一条？
+
+要分口径，不能直接说一条：
+
+| 口径 | alpha_id | 指标 | 状态 |
+|---|---|---|---|
+| Sharpe / 回撤最好 | `legKabve` | S3.18 / F2.97 / T9.82% / R10.90% / DD3.73% / self0.623 | 2026-12-02 提交，ACTIVE |
+| Fitness 最高（已提交） | `legJOM22` | S2.66 / F3.62 / T7.62% / R23.14% / DD5.89% / self0.472 | 2026-11-28 网页提交 |
+| Fitness 更高但未提交 | `legJkg9O` | S2.68 / F3.66 | 未提交，同族相关 0.999 |
+
+我主推 `legKabve`：池子宽（TOP3000）、回撤低、换手低，更像能落地的东西。`legJOM22` 留作备选，用来回答“Fitness 最高”或者“逻辑最完整”。
+
+### 9.3 讲一下 `legKabve` 的表达式
+
+设置：USA / TOP3000 / Delay 1 / MARKET / Decay 40 / Truncation 0.01。
+
+```text
+-group_rank(ts_rank(returns, 10), subindustry)
++ 0.8 * group_rank(ts_rank(operating_income / equity, 126), subindustry)
+- 0.5 * group_rank(ts_mean((close - low) / (high - low), 3), subindustry)
++ 0.3 * rank(rel_num_all)
+```
+
+IS：Sharpe 3.18 / Fitness 2.97 / Turnover 9.82% / Returns 10.90% / Drawdown 3.73% / self 0.623 / Margin 22.2bp，SPECTACULAR，2026-12-02 提交，ACTIVE。
+
+#### 怎么来的
+
+11-30 扫“同业相对构造”时发现：把反转、ROE、区间位置三条腿都做 `group_rank(..., subindustry)`，self 只有 0.53–0.62，比混市场的版本低很多，但组合收益只有 8% 左右。于是先搭三腿骨架：
+
+- 反转 10 日 + ROE 126 日 − 区间位置 3 日，全部在子行业内排序；
+- 扫 decay：d12 S2.89 / F1.94 / T23.67%；d30 S2.83 / F2.35 / T12.31%；d40 S2.84 / F2.33 / T10.33%，DD2.83%，self0.597；
+- d30 之后 Fitness 见顶，选 d40 是因为换手和回撤更低，F 只差 0.02。
+
+12-01 想再加一条不同源的腿。翻字段使用度，发现 pv13 的 `rel_num_all`（产品重叠公司数）零使用、覆盖率 0.99，单腿 S1.38 / self0.543 / T0.73%，换手太低不能单独交；但它和骨架 PnL 负相关 -0.10。按 0.3 权重加进去，S2.84→3.18、F2.33→2.97，self 只升到 0.623；0.5/0.8 都会稀释 Sharpe，`group_rank` 版本 self 0.715 超标。
+
+#### 30 秒口述版
+
+> 目前最好的一条是 USA、TOP3000、delay 1，12 月 2 号提交，现在是 ACTIVE。它在子行业里做四件事：买过去两周跌得多的，买 ROE 高的，压一压收盘偏强的，再加一条竞争密集度做分散。前三项是原来的骨架，Sharpe 2.84；第四项是 pv13 的产品重叠公司数，单腿 1.38，和骨架负相关，所以只给 0.3 权重。最后 Sharpe 3.18、Fitness 2.97、换手 9.8%、回撤 3.7%。短板是 2020 年偏弱，收益集中在 2021 到 2022 年。
+
+#### 逐项拆解
+
+- 第一项：同一子行业里，过去 10 天跌得多的给正权重，这是反转；
+- 第二项：ROE 高的给正权重，权重 0.8，做质量过滤，把“便宜但烂”的压下去；
+- 第三项：`(close - low) / (high - low)` 是收盘价在当天最高最低之间的位置，连续三天取均值，位置高说明短期偏强，取负号压一压，权重 0.5；
+- 第四项：`rel_num_all` 是 pv13 里“产品重叠公司数”，也就是竞争密集度，全市场 rank 后给 0.3，做分散。
+
+#### 追问时怎么答
+
+- **怎么找到 `rel_num_all`**：翻字段使用度，970 条历史因子只用了 2552 个字段里的 128 个；这个字段零使用、覆盖率 0.99。
+- **为什么能加，不是硬拼混信号**：先验证它和骨架 PnL 负相关 -0.10，赚钱时点不一样，才当分散腿；单腿 `rank(rel_num_all)` 是 S1.38 / self0.543 / T0.73%。
+- **为什么只给 0.3**：0.3 / 0.5 / 0.8 都试过，0.3 最好，0.5 以上会稀释 Sharpe。
+- **为什么用 `rank` 不用 `group_rank`**：`group_rank` 版本 self 0.715 超标，`rank` 版本 0.543。
+- **换手怎么控制**：主要靠 decay40，T 压在 9.82%，低于 12.5% 的分母地板；`rel_num_all` 本身变化慢，单腿 T 只有 0.73%，不是换手来源。
+- **加进去之后变化**：S2.84 → 3.18，F2.33 → 2.97，self 0.597 → 0.623（本地代理当时记 0.610），DD2.83% → 3.73%。
+- **弱点**：分年 Sharpe 3.43 / 1.19 / 4.59 / 4.21 / 2.48，2020 明显偏弱，收益集中在 2021–2022；年化 10.9% 不算高，强在波动和回撤；prod correlation 提交前只能在网页人工确认，本地先写代理 0。
+
+### 9.4 那 Fitness 最高的是哪条？
+
+`legJOM22`，2026-11-28 网页提交。设置：USA / TOP200 / Delay 1 / MARKET / Decay 18 / Truncation 0.01。
+
+```text
+rank(ts_rank(anl4_afv4_eps_mean / close, 252))
++ rank(ts_backfill(implied_volatility_call_60 / parkinson_volatility_60, 20))
++ 1.5 * rank(ts_rank(operating_income / equity, 63))
++ 0.8 * rank(ts_backfill(scl12_buzz, 60))
+```
+
+IS：Sharpe 2.66 / Fitness 3.62 / Turnover 7.62% / Returns 23.14% / Drawdown 5.89% / self 0.472，long 99 / short 95，Margin 6.07bp。
+
+#### 怎么来的
+
+起点是 11-27 的 TOP200 社媒探索。`scl12_buzz` 在 TOP1000/TOP3000 单腿是负的，换到 TOP200 也只有 S0.73 / F0.26 / T39%，sentiment 更弱，`ts_zscore`、`ts_delta` 也没有改善。单腿走不通，就接到已经成立的三腿基座上：前瞻 E/P + call IV/HV + ROE。
+
+- 接上社媒：SUBINDUSTRY / decay3，S1.89 / F1.49 / T18.57% / self0.474；
+- 换中性化：TOP200 按子行业分组后每组太小，截面被切碎，换 MARKET 后 F1.36→2.64，self 升到 0.667；
+- 压换手：decay1 T39.66% / F1.84 → decay10 T9.63% / F3.01，15/20/30 在 3.0 附近走平；
+- 扫窗口：IVHV 越短越好（60 日 F3.46 vs 120 日 3.01），FwdEP 252 最好，ROE 63 最好，buzz 60/120 打平；
+- 收口：decay 12/18/20 的 F 是 3.57/3.62/3.61，选中间 d18，S2.66 / F3.62 / T7.62% / DD5.89% / self0.472。
+
+同族里 buzz 权重 1.0 的 `legJkg9O` F3.66 更高，但两者相关 0.999，只留 DD 更低、验证更完整的 `legJOM22`。
+
+#### 30 秒口述版
+
+> 这条是 TOP200 上的四腿结构：前瞻 E/P 找便宜，call IV 除以已实现波动找期权情绪偏贵，ROE 找质量，社媒声量找关注度。社媒单腿只有 0.73，接进三腿基座后到 1.89；中性化从 SUBINDUSTRY 换成 MARKET 后 Fitness 从 1.36 升到 2.64；decay 18 把换手压到 7.62%，最后 Sharpe 2.66、Fitness 3.62。它的局限是池子太窄，多空各不到 100 只，容量上不如 TOP3000 那条。
+
+#### 追问时怎么答
+
+- **Fitness 比 `legKabve` 高，为什么主推不是它**：TOP200 只有 200 只票、多空各约 97 只，容量小，Fitness 有一部分是低换手和窄池抬起来的。
+- **社媒为什么能加**：单腿只有 S0.73，但和估值、期权情绪、质量三项不重叠，接进三腿基座后组合到 1.89。
+- **为什么换 MARKET**：TOP200 按子行业分组后每组太小，截面排序被切碎；换 MARKET 后 F1.36 → 2.64。
+
+### 9.5 12-02 那条 `gJrX7xeQ` 是怎么来的？
+
+同一天提交的第二条，Sharpe 2.51 / Fitness 2.10 / Turnover 10.42% / Returns 8.75% / Drawdown 3.42% / self 0.607，EXCELLENT，ACTIVE。设置：USA / TOP3000 / Delay 1 / MARKET / Decay 40 / Truncation 0.01。
+
+```text
+-group_rank((ts_backfill(implied_volatility_put_20, 60) - ts_backfill(implied_volatility_call_20, 60))
+            / (ts_backfill(implied_volatility_mean_20, 60) + 0.0001), subindustry)
++ 0.5 * group_rank(ts_rank(operating_income / equity, 126), subindustry)
+```
+
+#### 怎么来的
+
+当天在扫期权的新构造。之前试过 mean skew、IV 期限结构都没成，这次换成分腿偏斜：`put IV − call IV`，再除以 mean IV 做归一化，本质是看跌保护相对看涨的溢价。
+
+- 纯 `group_rank(..., subindustry)` 取负号：S2.18 / F1.74 / T14.6%；
+- 加 0.5 权重的行业 ROE 平衡多空：S2.51 / F2.10；
+- 换手 20.36% 时 F 只有 0.99，decay40 把 T 压到 10.42%，F 回到 2.10；
+- 和 `legKabve` 的 PnL 相关 0.590，两条可以同日共存，12-02 一起提交。
+
+#### 30 秒口述版
+
+> 这条是 put-call IV 偏斜。个股 put 相对 call 越贵，说明看跌保护需求越高，未来容易跑输，所以取负号；用 put 减 call 的差除以 mean IV 做归一化，再在子行业内 group_rank。加一条行业 ROE 平衡多空。TOP3000、delay 1、decay 40，最后 Sharpe 2.51、Fitness 2.10、换手 10.4%、回撤 3.4%。
+
+#### 追问时怎么答
+
+- **为什么用分腿偏斜，不用 mean skew**：mean skew 是把整条偏斜曲线聚合，方向性被平均掉；put 和 call 分开看，才是“看跌保护贵不贵”的直接度量。
+- **为什么取负号**：put 相对 call 越贵，说明市场对下跌的保护需求越高，后续容易跑输。
+- **为什么加 ROE**：纯偏斜腿多空不平衡，加一条行业 ROE 把多头质量抬起来，S 从 2.18 到 2.51。
+- **为什么 decay 40**：纯腿换手 20% 以上，F 被换手压到 0.99；decay40 把 T 降到 10.4%，F 才回到 2.10。
+- **弱点**：2023 年偏弱，分年 Sharpe 是 2.9 / 1.6 / 2.9 / 4.0 / 0.8，收益集中在 2022。
+
+### 9.6 有没有数字更高但没提交的？
+
+`legJkg9O`，S2.68 / F3.66，是 `legJOM22` 把社媒权重从 0.8 换成 1.0 的邻域验证，两者相关 0.999，同族只能交一条，所以没提交。面试官如果看到，就说它是提交前的稳健性验证，不是提交成果。
 
 ---
 
@@ -366,7 +541,7 @@ Submit 是正式提交，消耗配额，触发 OS 检查、grade 和积分，还
 ## 五、数据来源
 
 - 平台 `GET /users/self`：注册日期、等级、账号信息；
-- 平台 `GET /users/self/alphas`：累计模拟 1046 条、ACTIVE 26 条、grade 和提交日期；
+- 平台 `GET /users/self/alphas`：累计模拟 1046 条以上、ACTIVE 29 条（12-02 台账口径）、grade 和提交日期；
 - 平台 `GET /alphas/{id}`：表达式、settings、IS 指标、OS 检查；
 - 平台文档：`https://platform.worldquantbrain.com/learn/documentation`；
 - 本地台账：`data/ledger.db`、`data/reports/`、`posts/`。
